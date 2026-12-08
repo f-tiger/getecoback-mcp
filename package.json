@@ -1,6 +1,6 @@
 {
   "name": "getecoback-mcp",
-  "version": "1.22.27",
+  "version": "1.24.31",
   "description": "EcoBack indoor climate tools for Germany: dehumidifier drainage and pump checks by model, moisture decisions, BTU sizing, window seals, energy costs and guide search.",
   "type": "module",
   "bin": {
@@ -8,6 +8,8 @@
   },
   "files": [
     "src",
+    "skills",
+    "server.json",
     "README.md",
     "LICENSE"
   ],

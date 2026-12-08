@@ -54,6 +54,12 @@ if (typeof liveVersion === "string" && /^\d+\.\d+\.\d+/.test(liveVersion)) {
     writeFileSync("server.json", JSON.stringify(manifest, null, 2) + "\n");
     console.log(`server.json version synced -> ${liveVersion}`);
   }
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  if (pkg.version !== liveVersion) {
+    pkg.version = liveVersion;
+    writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+    console.log(`package.json version synced -> ${liveVersion}`);
+  }
 }
 
 // Keep filter-finder-de.json checked_at dates aligned with live verification builds.
