@@ -75,7 +75,7 @@ export const measurementLab = [
       const phase2 = a.a_ort_2_rh - a.b_ort_1_rh;
       return {ort_1_minus_ort_2_pp:a.standorte_stabil ? round((phase1 - phase2) / 2) : null,
         anzeige_a_minus_b_pp:a.standorte_stabil ? round((phase1 + phase2) / 2) : null,
-        annahme:'Vereinfachte Rechnung mit stabiler Ortsdifferenz und konstantem Anzeigenversatz. Temperatur und Eingewöhnungszeit mitprotokollieren. Der Tausch kalibriert keines der Geräte.'};
+        annahme:`Vereinfachte Rechnung mit stabiler Ortsdifferenz und konstantem Anzeigenversatz. Temperatur und Eingewöhnungszeit mitprotokollieren. Der Tausch kalibriert keines der Geräte. Messanleitung unter https://getecoback.com${humidity}#hygrometer-standorte-tauschen`};
     },
     example:{args:{a_ort_1_rh:57,b_ort_2_rh:45,a_ort_2_rh:47,b_ort_1_rh:55,standorte_stabil:true},
       expect:{ort_1_minus_ort_2_pp:10,anzeige_a_minus_b_pp:2}},
@@ -325,10 +325,11 @@ export const measurementLab = [
   },
   {
     name:'messung_nullanzeige_obergrenze',
-    description:'Unveränderte Energieanzeige bei bekanntem Anzeigeverhalten als Obergrenze einordnen — Interpret an unchanged cumulative meter reading without claiming zero consumption.',
+    description:'Strommessgerät zeigt nach Stunden weiter 0,00 kWh? Eine unveränderte kumulierte Energieanzeige mit dokumentierter Erfassung einordnen — Interpret an unchanged cumulative meter reading.',
     page:meter,
+    guide_url:'https://getecoback.com' + meter + '#kleine-lasten-messen',
     properties:{
-      anzeige_unveraendert:flag('War die kumulierte Energieanzeige vom Anfang bis zum Ende unverändert?'),
+      anzeige_unveraendert:flag('War dieselbe kumulierte Energieanzeige während der Messung ohne Reset unverändert?'),
       schritt_kwh:numeric('Schrittweite der Energieanzeige in kWh, laut Gerät.', 0.000001, 1),
       dauer_h:numeric('Verstrichene Messdauer in Stunden.', 0.01, 8760),
       unterlast_erfasst:flag('Ist die Erfassung auch für diese niedrige Last in der Anleitung belegt?'),

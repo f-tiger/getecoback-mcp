@@ -1,3 +1,6 @@
+import {checkLaundrySeason} from '../site/assets/laundry-season.mjs';
+import {oskarFilterStock} from '../site/assets/oskar-filter-stock.mjs';
+
 const costPage = '/geraete-austausch-rechner.html';
 const methodPage = '/wie-wir-empfehlen.html';
 const productPage = '/produkte.html';
@@ -16,33 +19,12 @@ const days = description => number(description,0,1095);
 const cycles = description => number(description,1,20000);
 const rounded = value => Math.round(value*100)/100;
 
-// Put the accepted JSON numbers on one decimal scale so equivalent meter readings give the same payback.
-function laundryDecimalUnits(values) {
-  const decimals = values.map(value => {
-    const [significand, exponent = '0'] = String(value).split('e');
-    const [whole, fraction = ''] = significand.split('.');
-    return {digits:BigInt(whole + fraction), places:fraction.length - Number(exponent)};
-  });
-  const places = Math.max(0, ...decimals.map(decimal => decimal.places));
-  return {
-    scale:10n ** BigInt(places),
-    units:decimals.map(decimal => decimal.digits * 10n ** BigInt(places - decimal.places)),
-  };
-}
-
-function laundryDisplayEuros(amount, scale) {
-  const magnitude = amount < 0n ? -amount : amount;
-  // Round a half cent away from zero only when reporting monetary amounts.
-  const cents = (200n * magnitude + scale) / (2n * scale);
-  return Number(amount < 0n ? -cents : cents) / 100;
-}
-
 export const kaufpraxis = [
   {
     name:'waesche_trocknungswechsel_kaufschwelle',
     description:'Lohnt sich ein Luftentfeuchter zum Wäschetrocknen, wenn ein Teil der Waschladungen im Winter weiter in den Trockner geht? Vergleiche gemessene Stromkosten, Anschaffung und Amortisation je Saison — Check the payback when replacing only some dryer loads.',
     page:'/waeschetrockner-oder-luftentfeuchter.html',
-    guide_url:'https://getecoback.com/waeschetrockner-oder-luftentfeuchter.html#laundry-check',
+    guide_url:'https://getecoback.com/waeschetrockner-oder-luftentfeuchter.html#waesche-saisonwechsel',
     properties:{
       ladungen_saison:number('Anzahl aller vergleichbaren Ladungen je Trocknungssaison, als Ganzzahl.',1,2000),
       ladungen_ersetzbar:number('Davon realistisch mit dem Entfeuchter getrocknete Ladungen, als Ganzzahl.',0,2000),
@@ -53,37 +35,7 @@ export const kaufpraxis = [
       ladungen_vergleichbar:bool('Gleiche Wäschemenge, Schleuderdrehzahl und Endtrockenheit beim Messen?'),
       zusatzstrom_erfasst:bool('Ist der gesamte Strom für diesen Trocknungsweg erfasst, etwa auch für einen Ventilator oder eine elektrische Zusatzheizung?'),
     },
-    calculate({ladungen_saison,ladungen_ersetzbar,trockner_kwh,entfeuchter_kwh,tarif_eur_kwh,anschaffung_eur,ladungen_vergleichbar,zusatzstrom_erfasst}) {
-      if (![ladungen_saison,ladungen_ersetzbar].every(Number.isInteger) || ladungen_ersetzbar>ladungen_saison) {
-        throw new RangeError('Vergleichbare und ersetzbare Ladungen je Saison');
-      }
-      const grenze='Vergleich eigener Messungen. Prüfe Raumfeuchte, Lüftung, Platz und verfügbare Zeit vor dem Kauf. Nicht erfasste Heizwärme, Wartung, Lebensdauer und Tarifänderungen fehlen in der Rechnung.';
-      const continued = ladungen_saison-ladungen_ersetzbar;
-      if (!ladungen_vergleichbar || !zusatzstrom_erfasst) {
-        return {status:'erst_vergleichbar_messen',trocknerladungen_weiter:continued,bisher_saison_eur:null,
-          gemischt_saison_eur:null,stromersparnis_saison_eur:null,kostendeckung_saisons:null,grenze};
-      }
-      const {scale, units:[dryer, dehumidifier, tariff, outlay]} =
-        laundryDecimalUnits([trockner_kwh, entfeuchter_kwh, tarif_eur_kwh, anschaffung_eur]);
-      const costScale = scale * scale;
-      const oldCost = BigInt(ladungen_saison) * dryer * tariff;
-      const savings = BigInt(ladungen_ersetzbar) * (dryer - dehumidifier) * tariff;
-      let status = 'kein_stromkostenvorteil';
-      let seasons = null;
-      if (savings > 0n) {
-        const purchaseCost = outlay * scale;
-        const wholeSeasons = (purchaseCost + savings - 1n) / savings;
-        if (wholeSeasons <= BigInt(Number.MAX_SAFE_INTEGER)) {
-          seasons = Number(wholeSeasons);
-          status = outlay === 0n ? 'vorhandene_option_stromguenstiger' : 'rechnerische_kostendeckung';
-        } else {
-          status = 'kostendeckung_ausserhalb_zahlenbereich';
-        }
-      }
-      return {status,trocknerladungen_weiter:continued,bisher_saison_eur:laundryDisplayEuros(oldCost, costScale),
-        gemischt_saison_eur:laundryDisplayEuros(oldCost - savings, costScale),
-        stromersparnis_saison_eur:laundryDisplayEuros(savings, costScale),kostendeckung_saisons:seasons,grenze};
-    },
+    calculate:checkLaundrySeason,
     example:{args:{ladungen_saison:100,ladungen_ersetzbar:60,trockner_kwh:1.4,entfeuchter_kwh:0.6,tarif_eur_kwh:0.35,anschaffung_eur:100,ladungen_vergleichbar:true,zusatzstrom_erfasst:true},
       expect:{status:'rechnerische_kostendeckung',trocknerladungen_weiter:40,bisher_saison_eur:49,gemischt_saison_eur:32.2,stromersparnis_saison_eur:16.8,kostendeckung_saisons:6}},
   },
@@ -253,13 +205,7 @@ export const kaufpraxis = [
       little_wechsel:number('Geplante vollständige Wechsel am Oskar little O-060.',0,50),
       vorhanden:number('Vorhandene passende unbenutzte einzelne O-030-Matten.',0,150),
     },
-    calculate({oskar_wechsel,little_wechsel,vorhanden}) {
-      if (![oskar_wechsel,little_wechsel,vorhanden].every(Number.isInteger)) throw new RangeError('Matten und Wechsel sind Ganzzahlen');
-      const need=oskar_wechsel*2+little_wechsel;
-      const packs=Math.ceil(Math.max(0,need-vorhanden)/2);
-      return {bedarf_matten:need,zusaetzliche_zweierpacks:packs,uebrige_matten:vorhanden+packs*2-need,
-        grenze:'O-030 gilt hier für die dokumentierten Oskar/Oskar little Ausführungen. Eigenen Wechselbedarf und tatsächlichen Packungsinhalt prüfen.'};
-    },
+    calculate:oskarFilterStock,
     example:{args:{oskar_wechsel:2,little_wechsel:3,vorhanden:2},
       expect:{bedarf_matten:7,zusaetzliche_zweierpacks:3,uebrige_matten:1}},
   },

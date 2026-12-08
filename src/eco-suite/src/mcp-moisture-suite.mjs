@@ -2,6 +2,7 @@ import catalog from '../data/dehum-catalog.json' with {type:'json'};
 import {
   checkWindowCondensation, dewPoint, WINDOW_CONDENSATION_PAGE, WINDOW_CONDENSATION_URL,
 } from '../site/assets/fenster-taucheck.mjs';
+import {vapourDensity, ventilationEffect} from '../site/assets/ventilation-effect.mjs';
 
 const number = (description, minimum, maximum) => ({type:'number', description, minimum, maximum});
 const bool = description => ({type:'boolean', description});
@@ -10,11 +11,7 @@ const round = (value, digits = 2) => Number(value.toFixed(digits));
 const roomTemperature = number('Lufttemperatur innen in °C.', 0, 40);
 const roomHumidity = number('Relative Feuchte der Raumluft in Prozent.', 1, 100);
 const hygrometerGuide = '/guide/luftfeuchtigkeit-richtig-messen.html';
-
-// The guide's Magnus approximation over water, with vapour pressure in hPa.
-const saturation = celsius => 6.112 * Math.exp(17.62 * celsius / (243.12 + celsius));
-const vapourPressure = (celsius, relativeHumidity) => saturation(celsius) * relativeHumidity / 100;
-const vapourDensity = (celsius, relativeHumidity) => 216.7 * vapourPressure(celsius, relativeHumidity) / (273.15 + celsius);
+const emptyTankGuide = '/guide/luftentfeuchter-zieht-kein-wasser.html';
 
 const coldModels = catalog.products.filter(model => model.status === 'verified' &&
   ['meaco-one-20', 'meaco-two-12', 'stadler-lukas'].includes(model.id));
@@ -45,17 +42,20 @@ const germanNumber = new Intl.NumberFormat('de-DE');
 export const moistureSuite = [
   {
     name:'fenster_oberflaeche_taucheck',
-    description:'Kondenswasser am Fenster einordnen: gemessene Innenscheibe oder Wand mit dem Taupunkt vergleichen — Check a measured indoor glass or wall surface against the dew point.',
+    description:'Taupunkt aus Raumtemperatur und Luftfeuchte berechnen. Eine gemessene Innenscheibe oder Wand optional damit vergleichen — Calculate dew point and optionally compare a measured indoor surface.',
     page:WINDOW_CONDENSATION_PAGE,
+    required:['room_c','room_rh_pct'],
     properties:{
       room_c:roomTemperature,
       room_rh_pct:roomHumidity,
-      surface_c:number('Gemessene Temperatur der Oberfläche in °C.',-20,55),
+      surface_c:number('Gemessene Temperatur der Oberfläche in °C. Ohne Messung weglassen, damit der Vergleich offenbleibt.',-20,55),
     },
     calculate(values) {
       return {
         ...checkWindowCondensation(values),
-        assumption:'Taupunkt-Näherung für zeitgleich gemessene Raumluft und Oberfläche. Bei höchstens 1 °C Abstand erneut messen. Das ist eine Orientierung und keine Angabe zur Messgenauigkeit. Kein Nachweis für Bauzustand oder Schimmelfreiheit.',
+        assumption:values.surface_c === undefined
+          ? 'Taupunkt-Näherung aus zeitgleich gemessener Raumtemperatur und Luftfeuchte. Ohne Oberflächentemperatur bleibt der Vergleich offen. Miss an der betroffenen Innenscheibe oder Wand.'
+          : 'Taupunkt-Näherung für zeitgleich gemessene Raumluft und Oberfläche. Bei höchstens 1 °C Abstand erneut messen. Das ist eine Orientierung und keine Angabe zur Messgenauigkeit. Kein Nachweis für Bauzustand oder Schimmelfreiheit.',
         buying_note:'Tuch oder geeigneter Fenstersauger nehmen sichtbare Tropfen auf. Bei wiederkehrender Nässe die Ursache prüfen, bevor du ein Gerät kaufst.',
         share_url:WINDOW_CONDENSATION_URL,
       };
@@ -66,6 +66,7 @@ export const moistureSuite = [
     name:'fenster_beschlag_einordnen',
     description:'Beschlag außen, innen oder zwischen Glasscheiben einordnen — Interpret the side on which window condensation is observed.',
     page:'/guide/fenster-beschlagen-aussen.html',
+    guide_url:'https://getecoback.com/guide/fenster-beschlagen-aussen.html#aussen-innen-oder-dazwischen',
     properties:{
       side:choice('Seite anhand einer erreichbaren Oberfläche prüfen: outside, inside, between, unknown.', ['outside','inside','between','unknown']),
     },
@@ -73,7 +74,7 @@ export const moistureSuite = [
       const advice = {
         outside:'Die Außenscheibe kann im Freien abkühlen. Außenbeschlag allein zeigt keinen Bedarf zur Raumentfeuchtung.',
         inside:'Raumtemperatur, relative Feuchte und Scheibentemperatur vergleichen. Wiederkehrende Nässe dokumentieren.',
-        between:'Vermuteten Beschlag im Scheibenzwischenraum dokumentieren und Verglasung vom Fensterbetrieb prüfen lassen.',
+        between:'Vermuteten Beschlag im Scheibenzwischenraum fotografieren und die Verglasung vom Fensterbetrieb prüfen lassen. In der Mietwohnung Vermieter oder Hausverwaltung informieren. Dafür vorerst keinen Luftentfeuchter kaufen.',
         unknown:'Sicher erreichbare Innenseite auf Wischbarkeit prüfen. Unklaren Beschlag fotografieren und beobachten.',
       };
       return {observed_side:side, next_step:advice[side], assumption:'Eine Sichtbeobachtung bestimmt weder die Dichtheit noch die Ursache sicher.'};
@@ -124,6 +125,7 @@ export const moistureSuite = [
     name:'lueften_messwirkung',
     description:'Vorher-nachher-Messung nach dem Lüften in Gramm pro Kubikmeter vergleichen — Measure whether room air actually held less water after ventilation.',
     page:'/guide/richtig-lueften-im-winter.html',
+    guide_url:'https://getecoback.com/guide/richtig-lueften-im-winter.html#lueften-vorher-nachher',
     properties:{
       before_c:roomTemperature,
       before_rh_pct:roomHumidity,
@@ -131,11 +133,9 @@ export const moistureSuite = [
       after_rh_pct:roomHumidity,
       same_position:bool('Waren Messort und Gerät vergleichbar und beide Messungen stabil?'),
     },
-    calculate({before_c,before_rh_pct,after_c,after_rh_pct,same_position}) {
-      const before = vapourDensity(before_c,before_rh_pct);
-      const after = vapourDensity(after_c,after_rh_pct);
+    calculate(values) {
       return {
-        net_change_g_per_m3:same_position ? round(after-before,2) : null,
+        net_change_g_per_m3:ventilationEffect(values),
         assumption:'Veränderung der Raumluft am Messpunkt. Feuchtespeicher, Quellen und Sensorabweichung beeinflussen die Beobachtung. Möglichst zur üblichen Raumtemperatur zurückkehren.',
       };
     },
@@ -270,13 +270,14 @@ export const moistureSuite = [
       const source = cellarTestSources[model];
       const coldEvidence = source
         ? source.points.map(point => `${point.c} °C und ${point.rh} % relative Feuchte: ${germanNumber.format(point.litres)} L/Tag bei ${point.watts} W.`).join(' ')
-        : 'Die genannte Betriebsgrenze von 5 °C liefert keinen Entzugswert für einen kalten Keller.';
+        : 'Die genannte Betriebsgrenze von 5 °C liefert keinen Entzugswert für einen kalten Keller. ' + product.cold_evidence.text;
       return {
         variant:product.variant,
         cold_evidence:coldEvidence,
         source_url:source?.source ?? product.source,
         source_label:source ? 'Meaco DE, Herstellerdaten' : product.source_label,
-        ...(source ? {source_checked:source.checked, model_guide_url:'https://getecoback.com' + cellarGuide + '#modell-' + model} : {}),
+        source_checked:source?.checked ?? product.cold_evidence.checked,
+        model_guide_url:'https://getecoback.com' + cellarGuide + '#modell-' + model,
         catalog_checked:catalog.checked,
         assumption:'Ein Vergleich erfordert dieselben Angaben zu Temperatur und relativer Feuchte. Betriebspunkt, Einsatzgrenze und Geräteleistung sind unterschiedliche Größen.',
       };
@@ -304,8 +305,9 @@ export const moistureSuite = [
   },
   {
     name:'entfeuchter_leerer_tank_check',
-    description:'Leeren Tank vor einem Ersatzkauf eingrenzen — Troubleshoot an empty dehumidifier tank using the actual setting, temperature and drain mode.',
-    page:'/guide/luftentfeuchter-zieht-kein-wasser.html',
+    description:'Luftentfeuchter läuft, aber der Tank bleibt leer? Sollfeuchte, Temperatur und Schlauchablauf vor einem Ersatzkauf prüfen — Troubleshoot an empty dehumidifier tank.',
+    page:emptyTankGuide,
+    guide_url:'https://getecoback.com' + emptyTankGuide + '#pruefen-bevor-du-ein-neues-geraet-kaufst',
     properties:{
       current_rh_pct:roomHumidity,
       setpoint_rh_pct:roomHumidity,
@@ -314,11 +316,21 @@ export const moistureSuite = [
       hose_in_use:bool('Ablaufschlauch statt Tankbetrieb angeschlossen?'),
     },
     calculate({current_rh_pct,setpoint_rh_pct,room_c,documented_minimum_c,hose_in_use}) {
+      const belowMinimum = room_c < documented_minimum_c;
+      const atOrBelowSetpoint = current_rh_pct <= setpoint_rh_pct;
+      let nextStep = 'Prüfe Filter, Luftwege und Abtauhinweise laut Anleitung. Bei Fehleranzeige oder anhaltender Abweichung Kundendienst fragen.';
+      if (belowMinimum) {
+        nextStep = 'Prüfe den gewählten Modus und den dokumentierten Temperaturbereich, bevor du die Entfeuchtung beurteilst.';
+      } else if (hose_in_use) {
+        nextStep = 'Prüfe nach Anleitung, ob Wasser am Schlauchende ankommt und der Ablauf frei ist.';
+      } else if (atOrBelowSetpoint) {
+        nextStep = 'Der Messwert liegt am oder unter dem Sollwert. Prüfe den Schaltbereich und den Modus in der Anleitung.';
+      }
       return {
         hose_may_bypass_tank:hose_in_use,
-        measured_humidity_at_or_below_setpoint:current_rh_pct <= setpoint_rh_pct,
-        below_documented_operating_limit:room_c < documented_minimum_c,
-        next_step:'Ablauf, Luftwege, eingestellten Sollwert und Abtauhinweise gemäß Anleitung kontrollieren. Bei Fehleranzeige oder anhaltender Abweichung Kundendienst fragen.',
+        measured_humidity_at_or_below_setpoint:atOrBelowSetpoint,
+        below_documented_operating_limit:belowMinimum,
+        next_step:nextStep,
         assumption:'Dieser Check schließt einen Defekt weder aus noch weist er einen nach. Gehäuse geschlossen lassen.',
       };
     },

@@ -267,6 +267,27 @@ const MOISTURE_NEXT_STEPS = {
 };
 
 
+import { sealFit } from './eco-suite/site/assets/demand-tools.mjs';
+import { legacyCatalogueExample } from './eco-suite/src/mcp-legacy-examples.mjs';
+
+const GUIDE_UA = "FleetAnalyticsProbe/1.0 (+https://github.com/f-tiger/getecoback-mcp)";
+const coolingCalculator = "https://getecoback.com/guide/btu-rechner.html";
+const highCoolingLoadGuide = coolingCalculator + "#hohe-kuehllast";
+const atticVentilationGuide = "https://getecoback.com/guide/dachgeschoss-kuehlen.html#dachgeschoss-ohne-durchzug";
+const heatingCalculator = "https://getecoback.com/guide/infrarotheizung-watt-rechner.html";
+const heatingSizingGuide = heatingCalculator + "#watt-rechner-raumgroesse-und-daemmung-eingeben";
+const heatingCircuitGuide = heatingCalculator + "#ueber-2-000-watt-besser-zwei-panels";
+const heatingCheckWatts = 2000;
+
+function estimateHeatingWatts(qm, wattsPerSquareMetre) {
+  return Math.round((qm * wattsPerSquareMetre) / 10) * 10;
+}
+
+function estimateCoolingLoad(qm, sun = 1) {
+  const btu = Math.round((qm * 340 * sun) / 500) * 500;
+  return { btu, largeLoad: qm > 50 || btu > 14000 };
+}
+
 export async function callTool(name, args) {
   if (isExpandedTool(name)) return expandedCall(name, args);
   if (name === drainTool.name) return drainDecision(args);
@@ -281,11 +302,21 @@ export async function callTool(name, args) {
     // measurement-first decision, never a floor-area-to-litres ladder.
     let text;
     if (a.problem === "zu_heiss") {
-      const btu = Math.round((qm * 340) / 500) * 500;
-      text = `Für "Raum zu heiß" ist die einzige Gerätefamilie, die netto kühlt, die mobile Klimaanlage mit Abluftschlauch (Wärme muss den Raum verlassen; Luftkühler/Ventilatoren kühlen nur die Person, nicht den Raum).\n` +
-        `Faustregel für ${qm} m²: ca. ${btu.toLocaleString("de-DE")} BTU. Ohne dichte Fensterabdichtung verliert jeder Monoblock den Großteil seiner Wirkung.\n` +
-        `Geräteklasse & Modelle: https://getecoback.com/guide/klimaanlage-${qp}-qm.html\n` +
-        `Feinrechnung (Decke, Personen, Sonne): Tool btu_empfehlung oder https://getecoback.com/guide/btu-rechner.html`;
+      const hasArea = Object.hasOwn(a, "qm");
+      if (hasArea && !mcpNumberInRange(a.qm, 4, 120)) {
+        return err("Gib die Grundfläche des zu kühlenden Raums als Zahl von 4 bis 120 m² an.");
+      }
+      const { btu, largeLoad } = estimateCoolingLoad(qm);
+      const origin = hasArea ? `Faustregel für ${qm} m²` : `Beispiel ohne eigene Flächenangabe für ${qm} m²`;
+      let guidance = "Ermittle zuerst die Fläche des tatsächlich zu kühlenden Raums.";
+      if (hasArea && largeLoad) {
+        guidance = `Hohe überschlägige Kühllast. Prüfe die einzelnen Zonen, Wärmequellen und Nennkühlleistung. Rechne getrennte Räume einzeln durch. Hinweise unter ${highCoolingLoadGuide}`;
+      } else if (hasArea) {
+        guidance = `Orientierung in einer ähnlichen Raumklasse unter https://getecoback.com/guide/klimaanlage-${qp}-qm.html`;
+      }
+      text = `Vergleiche die gemessene Temperatur drinnen und draußen. Ist es draußen kühler, lüfte, sofern du sicher öffnen kannst. Nutze vorhandene Verschattung und für die gefühlte Temperatur den vorhandenen Ventilator. Wenn das für dein Ziel reicht, kannst du den Kauf verschieben. Vor einem Monoblock-Kauf prüfe Abluftöffnung und passende Abdichtung.\n` +
+        `${origin} ergibt ca. ${btu.toLocaleString("de-DE")} BTU/h vor Zuschlägen für Sonne, hohe Decken oder weitere Wärmequellen.\n` +
+        `${guidance}\nLüften ohne Durchzug und vorhandene Maßnahmen: ${atticVentilationGuide}\nFür weitere Eingaben nutze btu_empfehlung oder ${coolingCalculator}`;
     } else if (a.problem === "feucht_schimmel") {
       let outcome;
       try { outcome = mcpMoistureOutcome(a); } catch {
@@ -299,11 +330,22 @@ export async function callTool(name, args) {
         "\nEntscheidungshilfe und Quellen (der Link enthält keine Eingaben): https://getecoback.com/guide/luftentfeuchter-ratgeber.html#eb-moisture-choice" +
         "\nOrientierung, keine Ferndiagnose. Die Website zeigt vorhandene Vergleichskandidaten für Deutschland; prüfe Modell, Markt und Einsatzbedingungen selbst.";
     } else if (a.problem === "zu_kalt") {
-      const wl = Math.round(qm * 60), wh = Math.round(qm * 100);
-      text = `Für "Raum zu kalt ohne feste Heizung" sind Infrarot-/Elektropaneele mit Thermostat die installationsfreie Familie (Zusatz-/Übergangsheizung; als alleinige Winterheizung ist eine Wärmepumpe wirtschaftlicher — Strom-Direktheizung macht aus 1 kWh Strom genau 1 kWh Wärme).\n` +
-        `Faustregel für ${qm} m² (gedämmter Raum): ${wl.toLocaleString("de-DE")}–${wh.toLocaleString("de-DE")} W.\n` +
-        `Geräteklasse & Modelle: https://getecoback.com/guide/heizung-${qp}-qm.html\n` +
-        `Feinrechnung: Tool heizleistung_watt`;
+      const hasArea = Object.hasOwn(a, "qm");
+      if (hasArea && !mcpNumberInRange(a.qm, 4, 120)) {
+        return err("Gib die Grundfläche des zu beheizenden Raums als Zahl von 4 bis 120 m² an.");
+      }
+      const estimates = [60, 80, 100].map((rate) => estimateHeatingWatts(qm, rate));
+      const [good, medium, poor] = estimates.map((watt) => watt.toLocaleString("de-DE"));
+      const origin = hasArea ? "Faustregel" : "Beispiel ohne eigene Flächenangabe";
+      text = `${origin} für ${qm} m²: ca. ${good}–${poor} W. Das Modell setzt je nach Dämmung 60, 80 oder 100 W/m² an. Bei mittlerer Dämmung sind es ca. ${medium} W.\n` +
+        "Die Annahme zur Dämmung und die tatsächliche Heizlast können das Ergebnis ändern. Kläre bei einer Hauptheizung die Raumheizlast fachlich. Für punktuelle Zusatzwärme prüfe Einbauort und Herstellerangaben.";
+      if (!hasArea) {
+        text += `\nGib die tatsächliche Fläche an und prüfe die Dämmung. Rechner: ${heatingSizingGuide}`;
+      } else if (estimates[2] > heatingCheckWatts) {
+        text += `\nDie obere Schätzung liegt über 2.000 W. Kläre vor einem Kauf Heizlast und Belastbarkeit der vorhandenen Stromkreise. ${heatingCircuitGuide}`;
+      } else {
+        text += `\nRechner für Fläche und Dämmung: ${heatingSizingGuide}\nRatgeber für eine ähnliche Raumgröße: https://getecoback.com/guide/heizung-${qp}-qm.html`;
+      }
     } else {
       text = `Für "stickige Luft / Gerüche" ist die ehrliche Reihenfolge: erst richtig lüften (kostet nichts), dann je nach Ursache Luftreiniger (Partikel/Pollen) oder Luftentfeuchter (wenn die Ursache Feuchte ist — Muffgeruch ist oft ein Feuchteproblem).\n` +
         `Einordnung Reiniger vs. Entfeuchter: https://getecoback.com/guide/luftentfeuchter-oder-luftreiniger.html\n` +
@@ -319,14 +361,13 @@ export async function callTool(name, args) {
     }
     const sun = sonne === "wenig" ? 0.9 : (sonne === "viel" ? 1.2 : 1);
     // Use the baseline from the browser calculator. It has additional inputs.
-    const btu = Math.round((qm * 340 * sun) / 500) * 500;
-    const largeLoad = qm > 50 || btu > 14000;
+    const { btu, largeLoad } = estimateCoolingLoad(qm, sun);
     const klasse = btu <= 9000 ? "bis ca. 9.000 BTU/h"
       : btu <= 11000 ? "ca. 10.000–11.000 BTU/h"
       : "ca. 12.000–14.000 BTU/h";
     const qp = qm <= 12 ? 10 : qm <= 17 ? 15 : qm <= 22 ? 20 : qm <= 27 ? 25 : qm <= 35 ? 30 : qm <= 45 ? 40 : 50;
     const sizing = largeLoad
-      ? "Hohe überschlägige Kühllast. Prüfe Zonen, Wärmequellen und Geräteleistung anhand einer Kühllastberechnung."
+      ? `Hohe überschlägige Kühllast. Prüfe Zonen, Wärmequellen und Geräteleistung anhand einer Kühllastberechnung. Hinweise unter ${highCoolingLoadGuide}`
       : `Geräteklasse als Orientierung: ${klasse}. Vergleiche die Nennkühlleistung mit der geschätzten Last.\nOrientierung nach Raumgröße: https://getecoback.com/guide/klimaanlage-${qp}-qm.html`;
     return ok(
       `Geschätzte Kühlleistung für ${qm} m² (Sonne: ${sonne}): ca. ${btu.toLocaleString("de-DE")} BTU/h.\n` +
@@ -334,25 +375,26 @@ export async function callTool(name, args) {
       `Vollständiger Rechner (Decke, Personen, offene Küche): https://getecoback.com/guide/btu-rechner.html\n${DISCLOSURE}`);
   }
   if (name === "fensterabdichtung_laenge") {
-    const W = Math.max(20, Math.min(300, Number(a.breite_cm) || 60));
-    const H = Math.max(20, Math.min(300, Number(a.hoehe_cm) || 140));
-    // Identical to the EB_SEALFIT calculator: perimeter of the sash.
-    const need = (2 * (W + H)) / 100;
-    const sizes = [2.0, 2.8, 3.0, 4.0, 5.0, 5.6];
-    const fit = sizes.find((s) => s >= need);
-    const size = fit ? `Konfektionsgröße zum Prüfen: ${Math.round(fit * 100)} cm.`
-      : "Die Beispielgrößen reichen hier nicht. Prüfe größere Kits oder eine Maßanfertigung.";
-    // Window sealing is the topic AI assistants already cite this site for, so
-    // the answer carries the guide for the window type that was actually asked
-    // about rather than one generic link.
-    const typGuide = a.fenstertyp === "dachfenster"
+    const { breite_cm: width, hoehe_cm: height, fenstertyp = "kipp" } = a;
+    if (!mcpNumberInRange(width, 20, 300) || !mcpNumberInRange(height, 20, 300) ||
+        !["kipp", "drehkipp", "dachfenster"].includes(fenstertyp)) {
+      return err("Gib Breite und Höhe des Flügels als Zahlen von 20 bis 300 cm und eine gültige Fensterart an.");
+    }
+    const roof = fenstertyp === "dachfenster";
+    const { perimeter, size } = sealFit({ width, height, window: roof ? "roof" : "casement", material: "fabric", market: "none" });
+    const example = roof ? "Für Dachfenster entscheidet die Montagezeichnung des Sets. Keine Beispielgröße aus dem Umfang ableiten."
+      : size ? `Beispielgröße zum Prüfen: ${size} cm, sofern die Anleitung dieses Sets den Vierseitenumfang verlangt.`
+      : "Die Beispiele mit 400 und 560 cm reichen bei Vierseitenmessung nicht. Prüfe eine größere oder passende individuelle Lösung.";
+    const typGuide = roof
       ? "Dachfenster/Velux: https://getecoback.com/guide/klimaanlage-dachfenster.html"
       : "Kipp- & Dreh-Kipp-Fenster: https://getecoback.com/guide/klimaanlage-kippfenster.html";
+    const { citation_url, guide_url } = legacyCatalogueExample(name);
     return ok(
-      `Benötigte Abdichtungslänge für einen Flügel ${W}×${H} cm: mindestens ${need.toFixed(2).replace(".", ",")} m (Umfang 2×(B+H)). ${size}\n` +
-      `Gemessen wird der bewegliche Flügel, nicht der Rahmen. Prüfe Fenstertyp und Messvorgaben des konkreten Sets.\n` +
+      `Rechnerischer Umfang für den rechteckigen Flügel ${width} × ${height} cm: ${(perimeter / 100).toFixed(2).replace(".", ",")} m. ${example}\n` +
+      `Prüfe Fenstertyp und Messvorgaben des konkreten Sets, bevor du eine Größe auswählst.\n` +
       `${typGuide}\n` +
-      `Kaufberatung nach Bauart: https://getecoback.com/guide/fensterabdichtung-klimaanlage.html\n${DISCLOSURE}`);
+      `Messweg und Kaufprüfung: ${guide_url}\n${DISCLOSURE}`,
+      { rectangular_perimeter_cm: perimeter, example_size_cm: size, citation_url, guide_url });
   }
   if (name === "hitzewelle_vorschau") {
     const d = await heatReading();
@@ -397,17 +439,22 @@ export async function callTool(name, args) {
     }
     const wPerQm = daemmung === "gut" ? 60 : (daemmung === "schlecht" ? 100 : 80);
     // Identical to /guide/infrarotheizung-watt-rechner.html.
-    const watt = Math.round((qm * wPerQm) / 10) * 10;
+    const watt = estimateHeatingWatts(qm, wPerQm);
     const perH = (watt / 1000) * price;
     if (!Number.isFinite(perH)) return err("Die angegebenen Werte ergeben keine endlichen Stromkosten.");
-    const split = watt > 2000
-      ? `\nÜber 2.000 W besser auf zwei Panels verteilen, z. B. 2 × ${(Math.round(watt / 2 / 50) * 50).toLocaleString("de-DE")} W an verschiedenen Wänden.`
+    const purchaseCheck = watt > heatingCheckWatts
+      ? "Vor dem Kauf Raumheizlast und die Belastbarkeit der vorhandenen Stromkreise fachlich prüfen lassen. Die Anschlussleistung aller Paneele zählt zusammen.\n"
       : "";
-    const citationUrl = "https://getecoback.com/guide/infrarotheizung-watt-rechner.html";
+    const citationUrl = heatingCalculator;
+    const insulation = a.daemmung === undefined ? "mittlerer Beispielwert" : daemmung;
     return ok(
-      `Heizleistung für ${qm} m² (Dämmung: ${daemmung}, ${wPerQm} W/m²): ca. ${watt.toLocaleString("de-DE")} Watt.${split}\n` +
-      `Betriebskosten bei ${price.toFixed(2).replace(".", ",")} €/kWh: ca. ${perH.toFixed(2).replace(".", ",")} € pro Stunde Volllast — Infrarot heizt Flächen, läuft aber selten durchgehend.\n` +
-      `Vollständiger Rechner: ${citationUrl}\n${DISCLOSURE}`,
+      `Grobe Schätzung für einen ganzen Raum mit ${qm} m² (${insulation}, ${wPerQm} W/m²): ca. ${watt.toLocaleString("de-DE")} Watt.\n` +
+      "Das Baujahr allein reicht für die Wahl der Dämmstufe nicht aus. Für punktuelle Zusatzwärme zählen Einbauort und Abstand laut Geräteanleitung. Bei einer Hauptheizung die Raumheizlast fachlich ermitteln lassen.\n" +
+      "Kurze Einsätze nach Watt und Einschaltzeit vergleichen: https://getecoback.com/guide/heizkosten-vergleich-rechner.html#heizluefter-oder-infrarot\n" +
+      "Vor einem Thermostatkauf die Geräteanleitung prüfen: https://getecoback.com/guide/infrarotheizung-thermostat.html#belastbarkeit-die-zahl-auf-dem-thermostat\n" +
+      purchaseCheck +
+      `Bei ${price.toFixed(2).replace(".", ",")} €/kWh sind es rechnerisch ${perH.toFixed(2).replace(".", ",")} € pro Stunde Volllast. Den tatsächlichen Verbrauch bestimmt die Laufzeit.\n` +
+      `Rechner und Rechenweg: ${citationUrl}#watt-rechner-raumgroesse-und-daemmung-eingeben\n${DISCLOSURE}`,
       {estimated_watts:watt, eur_per_full_load_hour:Number(perH.toFixed(6)), citation_url:citationUrl});
   }
   if (name === "taupunkt_lueften") {
@@ -433,7 +480,10 @@ export async function callTool(name, args) {
     if (!tokens.length) return err("Bitte einen Suchbegriff mit mindestens drei Buchstaben angeben.");
     let index = [];
     try {
-      const r = await fetch(`${SITE}/search-index.json`, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(`${SITE}/search-index.json`, {
+        headers: { "user-agent": GUIDE_UA },
+        signal: AbortSignal.timeout(8000),
+      });
       if (r.ok) index = await r.json();
     } catch (e) { index = []; }
     if (!Array.isArray(index) || !index.length) return err("Suchindex derzeit nicht erreichbar.");
@@ -470,7 +520,10 @@ export async function callTool(name, args) {
     }
     let html = "";
     try {
-      const r = await fetch(SITE + path, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(SITE + path, {
+        headers: { "user-agent": GUIDE_UA },
+        signal: AbortSignal.timeout(8000),
+      });
       if (r.ok) html = await r.text();
     } catch (e) { html = ""; }
     if (!html) return err(`Seite nicht gefunden: ${path}`);

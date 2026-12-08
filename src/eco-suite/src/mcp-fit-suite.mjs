@@ -1,9 +1,7 @@
-import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url);
-const robotCatalog = require('../data/robot-catalog.json');
-const humidifierCatalog = require('../data/humidifier-catalog.json');
-const filterCatalog = require('../data/filter-finder-de.json');
-const philipsFilters = require('../data/humidifier-philips-filters-de.json');
+import robotCatalog from '../data/robot-catalog.json' with {type:'json'};
+import humidifierCatalog from '../data/humidifier-catalog.json' with {type:'json'};
+import filterCatalog from '../data/filter-finder-de.json' with {type:'json'};
+import philipsFilters from '../data/humidifier-philips-filters-de.json' with {type:'json'};
 import {availability} from '../site/assets/filter-care-core.mjs';
 import {CARE, careDecision} from '../site/assets/upkeep-decisions-rules.mjs';
 import {SCHEMA, decide} from '../site/assets/family-workshop-rules.mjs';
@@ -273,7 +271,7 @@ export const fitSuite = [
   },
   {
     name:'philips_verdunsterfilter_zuordnung',
-    description:'Philips Series 2000 Verdunsterfilter und Ersatzfilter nach vollständigem Typenschild prüfen: HU4803/01, HU2716/10, FY2401/30 und FY3446/30 — Resolve exact German Philips humidifier filter parts.',
+    description:'Philips Series 2000 und 3000 Verdunsterfilter nach vollständigem Typenschild prüfen: HU4803/01, HU2716/10, HU3916/10, HU3918/10, FY2401/30, FY3446/30 — Resolve exact German Philips humidifier filter parts.',
     page:humidifierPage,
     guide_url:humidifierUrl+'#philips-verdunsterfilter',
     properties:{
@@ -289,7 +287,7 @@ export const fitSuite = [
         source_checked:philipsFilters.checked};
       const item = philipsFilters.models.find(row=>row.device === model);
       if (!item) return {...source, status:'identify_model', part_number:null,
-        next_step:'Vollständige HU-Gerätenummer einschließlich Endung am Typenschild nachsehen. Series 2000 oder eine Filterpackung allein reicht nicht. Bis zur Klärung keinen Filter auswählen.'};
+        next_step:'Vollständige HU-Gerätenummer einschließlich Endung am Typenschild nachsehen. Der Serienname oder eine Filterpackung allein reicht nicht. Bis zur Klärung keinen Filter auswählen.'};
       const modelEvidence = {...source, exact_model:item.device, manufacturer_datasheet:item.source,
         model_guide_url:humidifierUrl+'#'+item.anchor};
       if (!freshness(philipsFilters.checked,philipsFilters.max_age_days)) {
@@ -297,7 +295,9 @@ export const fitSuite = [
           next_step:'Aktuelle deutsche Herstellerliste prüfen, bevor du einen Filter auswählst.'};
       }
       const different = candidate !== undefined && candidate.replace(/\s+/g,'').toUpperCase() !== item.part;
+      const manufacturerPart = philipsFilters.part_catalog[item.part];
       return {...modelEvidence, status:different ? 'candidate_not_documented' : 'documented_variant',
+        ...(manufacturerPart ? {manufacturer_part:manufacturerPart} : {}),
         part_number:item.part, next_step:different ?
           'Für die eingegebene Filternummer ist hier keine Zuordnung belegt. Vergleiche die dokumentierte Nummer inklusive Endung mit Angebot und Herstellertabelle.' :
           'Genaue Nummer einschließlich Endung abgleichen. Die Zuordnung beantwortet die Passformfrage; ob ein Wechsel fällig ist, steht in der Geräteanleitung.'};

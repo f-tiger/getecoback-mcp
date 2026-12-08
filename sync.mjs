@@ -9,11 +9,16 @@ import { readFileSync, writeFileSync } from "node:fs";
 import {collectToolPages} from './src/eco-suite/src/mcp-pagination.mjs';
 
 const URL_MCP = process.env.MCP_URL || "https://getecoback.com/mcp/v1";
+const SYNC_UA = "FleetAnalyticsProbe/1.0 (+https://github.com/f-tiger/getecoback-mcp)";
 
 async function rpc(method, params) {
   const res = await fetch(URL_MCP, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      "user-agent": SYNC_UA,
+    },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -34,6 +39,45 @@ async function rpc(method, params) {
 function englishHalf(desc) {
   const i = desc.indexOf("— ");
   return (i > -1 ? desc.slice(i + 2) : desc).trim();
+}
+
+const init = await rpc("initialize", {
+  protocolVersion: "2025-06-18",
+  capabilities: {},
+  clientInfo: { name: "getecoback-mirror-sync", version: "1.0.0" },
+});
+const liveVersion = init?.serverInfo?.version;
+if (typeof liveVersion === "string" && /^\d+\.\d+\.\d+/.test(liveVersion)) {
+  const manifest = JSON.parse(readFileSync("server.json", "utf8"));
+  if (manifest.version !== liveVersion) {
+    manifest.version = liveVersion;
+    writeFileSync("server.json", JSON.stringify(manifest, null, 2) + "\n");
+    console.log(`server.json version synced -> ${liveVersion}`);
+  }
+}
+
+// Keep filter-finder-de.json checked_at dates aligned with live verification builds.
+const filterPath = "./src/eco-suite/data/filter-finder-de.json";
+const filterData = JSON.parse(readFileSync(filterPath, "utf8"));
+let filterChanged = false;
+for (const item of filterData.items || []) {
+  if (!item?.id) continue;
+  const res = await rpc("tools/call", {
+    name: "luftreiniger_ersatzfilter_zuordnung",
+    arguments: { model: item.id },
+  }).catch(() => null);
+  const liveChecked = res?.structuredContent?.source_checked;
+  if (typeof liveChecked === "string" && /^\d{4}-\d{2}-\d{2}$/.test(liveChecked) && item.checked_at !== liveChecked) {
+    item.checked_at = liveChecked;
+    item.last_good_checked_at = liveChecked;
+    item.last_attempt_at = liveChecked;
+    filterData.updated = liveChecked;
+    filterChanged = true;
+  }
+}
+if (filterChanged) {
+  writeFileSync(filterPath, JSON.stringify(filterData, null, 2) + "\n");
+  console.log(`filter-finder-de.json checked_at synced -> ${filterData.updated}`);
 }
 
 const tools = await collectToolPages(cursor=>rpc("tools/list",cursor ? {cursor}:{}));

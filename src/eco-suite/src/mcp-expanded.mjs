@@ -210,6 +210,8 @@ function toolError(text) {
   return {isError:true, content:[{type:'text', text}]};
 }
 
+import {LAUNDRY_ENTRY_TOOL, LAUNDRY_ENTRY_URL} from './laundry-mcp-entry.mjs';
+
 export function expandedCall(name, args) {
   const tool = handlers.get(name);
   if (!tool) return null;
@@ -232,6 +234,7 @@ export function expandedCall(name, args) {
     citation_url:'https://getecoback.com'+tool.page,
     ...(tool.guide_url ? {guide_url:tool.guide_url} : {}),
     disclosure:'Quelle: EcoBack. Die Website enthält gekennzeichnete Affiliate-Links.',
+    ...(name === LAUNDRY_ENTRY_TOOL ? {entry_url:LAUNDRY_ENTRY_URL} : {}),
   };
   const text = JSON.stringify(structuredContent, null, 2);
   return {isError:false, structuredContent, content:[{type:'text', text}]};

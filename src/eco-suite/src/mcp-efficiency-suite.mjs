@@ -207,14 +207,21 @@ export const efficiencySuite = [
   },
   {
     name: 'steckdosenmessung_mindestdauer',
-    description: 'Messdauer für einen kleinen, gleichmäßigen Verbraucher aus der Anzeigeauflösung planen. — Estimate how long a steady low-power load needs to register on a plug meter.',
+    description: 'Wie lange muss ich einen kleinen Standby-Verbrauch messen? Anzeigeauflösung und dokumentierte Mindestlast einer Messsteckdose prüfen. — Plan a steady low-power measurement.',
     page: meterPage,
+    guide_url: 'https://getecoback.com' + meterPage + '#kleine-lasten-messen',
     properties: {
       last_w: number('Erwartete konstante Wirkleistung in Watt.', 0.01, 4000),
       schritt_kwh: number('Kleinste darstellbare Änderung der Energieanzeige in kWh.', 0.000001, 1),
       ziel_schritte: number('Zahl der gewünschten Anzeigeschritte.', 1, 1000),
+      mindestlast_w: number('Optional: dokumentierte untere Leistungsgrenze des konkreten Messgeräts in Watt.', 0, 4000),
     },
+    required: ['last_w','schritt_kwh','ziel_schritte'],
     calculate(a) {
+      if (a.mindestlast_w !== undefined && a.last_w < a.mindestlast_w) return {
+        dauer_stunden_geplant: null,
+        annahme: 'Die erwartete Leistung liegt unter der dokumentierten Mindestlast. Eine längere Messdauer ersetzt kein geeigneteres Messgerät.',
+      };
       return {
         dauer_stunden_geplant: Math.ceil(a.schritt_kwh * Math.ceil(a.ziel_schritte) * 100000 / a.last_w) / 100,
         annahme: 'Nur Anzeigeauflösung. Prüfe die Mindestlast, den Messfehler laut Hersteller und die zulässige Last; ein Zähler kann trotz langer Dauer zu kleine Lasten verfehlen.',
@@ -328,8 +335,9 @@ export const efficiencySuite = [
   },
   {
     name: 'spuelmaschine_handspuelen_kosten',
-    description: 'Spülmaschine und Handwäsche für dieselbe Geschirrmenge inklusive Warmwasser vergleichen. — Compare dishwashing costs for the same load with hot water and electricity.',
+    description: 'Geschirrspüler und Handspülen für dieselbe Geschirrmenge inklusive Warmwasser vergleichen. — Compare dishwashing costs for the same load with hot water and electricity.',
     page: labelPage,
+    guide_url: 'https://getecoback.com' + labelPage + '#geschirrspueler-handabwasch',
     properties: {
       maschine_kwh: number('Strom für ein vollständiges Maschinenprogramm bei Kaltwasseranschluss.', 0, 20),
       maschine_l: number('Maschinenwasser in Litern pro Programm.', 0, 200),
@@ -353,7 +361,7 @@ export const efficiencySuite = [
         annahme: 'Gleiche Geschirrmenge und vergleichbares Ergebnis. Kaltwasseranschluss an der Maschine, kein Vorspülen, keine Waschmittel- oder Gerätekosten.',
       };
     },
-    example: {args: {maschine_kwh: 1, maschine_l: 10, hand_l: 20, temperaturhub_c: 30, waermefaktor: 1, strom_eur_kwh: 0.3, waerme_eur_kwh: 0.3, wasser_eur_m3: 5}, expect: {maschine_eur_pro_ladung: 0.35}},
+    example: {args: {maschine_kwh: 1, maschine_l: 10, hand_l: 20, temperaturhub_c: 30, waermefaktor: 1, strom_eur_kwh: 0.3, waerme_eur_kwh: 0.3, wasser_eur_m3: 5}, expect: {maschine_eur_pro_ladung: 0.35, hand_eur_pro_ladung: 0.309, gleichstand_hand_liter: 22.6}},
   },
   {
     name: 'wohnungsstrom_stromspiegel',

@@ -12,6 +12,30 @@
       "id": "bosch-d4000-eu",
       "name": "Bosch Dry 4000",
       "variant": "D4000-EU · Artikel 7733703558",
+      "identity": {
+        "ean": "4069143047774",
+        "checked": "2026-11-25",
+        "source": "https://www.bosch-homecomfort.com/web-etk/de/bosch/de/de/product/7733703558",
+        "alternatives": [
+          {
+            "label": "Dry 4000 für Großbritannien",
+            "detail": "D4000-UK trägt die Bosch-Artikelnummer 7733703561 und die EAN 4069143047804.",
+            "source": "https://www.bosch-homecomfort.com/web-etk/de/bosch/de/de/product/7733703561"
+          },
+          {
+            "label": "Bosch Air 4000",
+            "detail": "Unter Artikel 7733701943 führt Bosch einen Luftreiniger.",
+            "source": "https://www.bosch-homecomfort.com/de/de/ocs/wohngebaeude/air-4000-19287220-p/"
+          }
+        ],
+        "offer_check": "Gleiche die Kennung der ausgewählten Händlervariante mit den Bosch-Daten ab. Steht im Angebot nur „4000“ oder widersprechen sich die Nummern, kläre die Ausführung vor der Bestellung.",
+        "source_label": "Bosch-Ersatzteilkatalog: deutsche Modellkennung und EAN",
+        "retailer": {
+          "name": "Conrad",
+          "source": "https://www.conrad.de/de/p/bosch-home-comfort-dry-4000-luftentfeuchter-75-m-weiss-3349331.html",
+          "checked": "2026-11-26"
+        }
+      },
       "reason": "Drei Betriebsmodi statt vieler Einstellungen",
       "facts": "Auto-, Nacht- und Wäschemodus; 2,5-Liter-Tank und kontinuierlicher Ablauf laut Bosch.",
       "limit": "Die beworbenen bis zu 16 L/Tag sind keine Zusage für deinen Raum. Vergleichbare Entzugs- und Stromwerte bei 10 °C / 60 % sind hier nicht belegt.",
@@ -25,12 +49,22 @@
       "name": "MeacoDry Arete Two 12L",
       "variant": "Arete Two 12L · nicht One oder Two 20L",
       "reason": "App-Steuerung und kleinerer Tank",
-      "facts": "App, 2,5-Liter-Tank und kontinuierlicher Ablauf. Die verlinkte deutsche Anbieterseite nennt 5,40 L/Tag und 136 W bei 20 °C / 60 % RH.",
+      "facts": "App, 2,5-Liter-Tank und kontinuierlicher Ablauf. Die deutsche Anbietertabelle (geprüft am 22.11.2026) nennt 1,97 L/Tag bei 111 W (10 °C / 60 % RH) und 5,40 L/Tag bei 136 W (20 °C / 60 % RH).",
       "limit": "Am 12.11.2026 war dieses Modell dort als ausverkauft markiert. Das sagt nichts über andere Händler aus. Liefertermin, Stecker und genaue Modellvariante prüfen; keine Energie-Rangliste aus unterschiedlichen Quellen.",
       "source": "https://www.meaco.de/produkt/luftentfeuchter-meaco-arete-two-12-l/",
       "source_label": "Meaco.de: deutsche Anbieter- und Datenseite",
       "status": "verified",
-      "query": "MeacoDry Arete Two 12L Luftentfeuchter"
+      "query": "MeacoDry Arete Two 12L Luftentfeuchter",
+      "winter_pick": {
+        "scenario": "Wäsche im Wohnraum um 20 °C",
+        "reason": "Wenn dir beim Wäschetrocknen die niedrigere Leistungsaufnahme wichtiger ist, wähle die Two.",
+        "source": "https://eu.meaco.com/products/meacodry-arete-two-12l-luftentfeuchter-luftreiniger",
+        "checked": "2026-11-28",
+        "values": [
+          "1,97 L/Tag · 111 W",
+          "5,4 L/Tag · 136 W"
+        ]
+      }
     },
     {
       "id": "stadler-lukas",
@@ -39,6 +73,10 @@
       "reason": "Schwenkfunktion und Wäschemodus",
       "facts": "4,2-Liter-Tank, vier Stufen, App und 100-cm-Drainageschlauch laut Hersteller. HEPA-Filter ist optional.",
       "limit": "Die Betriebsgrenze bis 5 °C belegt keine bestimmte Leistung im kalten Keller. Die genannten 260 W sind kein gemessener Verbrauch pro Wäscheladung.",
+      "cold_evidence": {
+        "checked": "2026-11-26",
+        "text": "Stadler Form nennt 13–35 °C als optimalen Bereich. Bei 10 °C und 60 % relativer Feuchte bleibt die Entzugsleistung in Litern pro Tag offen."
+      },
       "source": "https://www.stadlerform.com/de-de/luftentfeuchter/lukas-weiss-l-031e",
       "source_label": "Stadler Form Deutschland: Lukas",
       "status": "verified",
@@ -47,15 +85,30 @@
     {
       "id": "comfee-mddf20",
       "name": "Comfee MDDF-20DEN7",
-      "variant": "MDDF-20DEN7 · ohne WF",
+      "variant": "MDDF-20DEN7 · ohne WF · Artikel 10000651",
       "reason": "Feuchteregelung mit Timer",
       "facts": "3-Liter-Tank, Feuchtigkeitskontrolle, Timer und Auto-Restart laut deutscher Produktseite.",
-      "limit": "Nicht mit MDDF-20DEN7-WF verwechseln. Vergleichbare Entzugs- und Stromwerte bei 10 °C / 60 % sind hier nicht belegt.",
+      "limit": "Im Datenblatt gelten 20 L/24 h bei 30 °C und 80 % relativer Feuchte. Entzugsleistung und Stromaufnahme bei 10 °C / 60 % sind hier nicht belegt. Brauchst du diesen Prüfpunkt für deinen kalten Keller, warte mit dem Kauf, bis passende Herstellerwerte vorliegen.",
       "source": "https://www.feelcomfee.com/de/produkte/klimatisieren-heizen/mddf-20den7",
       "source_label": "Comfee Deutschland: MDDF-20DEN7",
       "status": "verified",
       "query": "Comfee MDDF-20DEN7",
-      "asin": "B07KJX6RDK"
+      "asin": "B07KJX6RDK",
+      "identity": {
+        "ean": "4048164103010",
+        "checked": "2026-11-25",
+        "source": "https://www.feelcomfee.com/content/dam/comfee-aem/de/katalog/comfee-klimakatalog-2024-din-a4-v2-lores.pdf#page=27",
+        "source_label": "Comfee Deutschland: Klimakatalog, Stand 04.2024, S. 27 (beide Modellkennungen)",
+        "offer_check": "Der Händlerlink gehört zur Basisversion ohne WF. Prüfe Modellbezeichnung, Artikelnummer oder EAN der gewählten Ausführung. Steht dort nur „20 Liter“, fehlt die genaue Kennung oder widersprechen sich die Angaben, kläre die Variante vor dem Kauf.",
+        "alternatives": [
+          {
+            "label": "Comfee MDDF-20DEN7-WF",
+            "detail": "Die WLAN-Ausführung trägt die Artikelnummer 10000726 und die EAN 4048164103485. Der Hersteller nennt App- und Sprachsteuerung nur für die WF-Modelle. Das bei der Prüfung auf der WF-Webseite verlinkte Datenblatt nennt die Basisversion. Für die WF-Kennung gilt die eigene Zeile im deutschen Katalog. Wer diese Funktion braucht, prüft zuerst das WF-Angebot.",
+            "source": "https://www.feelcomfee.com/de/produkte/klimatisieren-heizen/mddf-20den7-wf"
+          }
+        ]
+      },
+      "commerce_label": "Comfee MDDF-20DEN7 ohne WF bei Amazon.de ansehen"
     },
     {
       "id": "meaco-one-20",
@@ -67,7 +120,17 @@
       "source": "https://www.meaco.com/products/meacodry-arete-one-20l-dehumidifier-and-air-purifier",
       "source_label": "Meaco UK: Arete One 20L",
       "status": "verified",
-      "query": "MeacoDry Arete One 20L"
+      "query": "MeacoDry Arete One 20L",
+      "winter_pick": {
+        "scenario": "Kalter Keller um 10 °C",
+        "reason": "Bei 60 % Luftfeuchte zieht die One mehr Wasser aus der Luft als die Two.",
+        "source": "https://eu.meaco.com/products/meacodry-arete-one-20l-luftentfeuchter-luftreiniger",
+        "checked": "2026-11-28",
+        "values": [
+          "3,4 L/Tag · 180 W",
+          "8,5 L/Tag · 216 W"
+        ]
+      }
     },
     {
       "id": "meaco-one-25",
@@ -81,5 +144,15 @@
       "status": "verified",
       "query": "MeacoDry Arete One 25L"
     }
-  ]
+  ],
+  "winter_comparison": {
+    "columns": [
+      "10 °C / 60 % RH",
+      "20 °C / 60 % RH"
+    ],
+    "order": [
+      "meaco-one-20",
+      "meaco-two-12"
+    ]
+  }
 }

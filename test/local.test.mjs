@@ -1389,7 +1389,7 @@ test('offline stdio distinguishes exact Philips humidifier filters, variants and
     assert.deepEqual(first,findTools(frage).tools[0]);
     assert.deepEqual([first.citation_url,first.guide_url],[citation,guide]);
     assert.deepEqual(first.inputSchema.required,['model']);
-    assert.deepEqual(first.inputSchema.properties.model.enum,['HU4803/01','HU2716/10','unknown']);
+    assert.deepEqual(first.inputSchema.properties.model.enum,['HU4803/01','HU2716/10','HU3916/10','HU3918/10','unknown']);
   }
   for (const [index,frage] of unrelated.entries()) {
     const hits = compact[queries.length+index].result.structuredContent.tools;
@@ -1398,7 +1398,7 @@ test('offline stdio distinguishes exact Philips humidifier filters, variants and
   const jobs = inputs.map((args,index)=>({jsonrpc:'2.0',id:index+1,...toolCall(name,args)}));
   const standard = new Map(readStdio(jobs).map(reply=>[reply.id,reply.result]));
   const now = new Date();
-  const days = (Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()) - Date.parse('2026-11-22')) / 86400000;
+  const days = (Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()) - Date.parse('2026-11-25')) / 86400000;
   const fresh = days >= 0 && days <= 90;
   for (const [index,args] of inputs.entries()) {
     const result = standard.get(index+1);
@@ -1412,7 +1412,7 @@ test('offline stdio distinguishes exact Philips humidifier filters, variants and
     const data = result.structuredContent;
     const [,status,part,anchor] = cases[index];
     assert.deepEqual([data.citation_url,data.guide_url,data.manufacturer_source,data.source_checked,data.market],
-      [citation,guide,source,'2026-11-22','DE']);
+      [citation,guide,source,'2026-11-25','DE']);
     assert.equal(data.status,!anchor || fresh ? status : 'source_recheck');
     assert.equal(data.part_number,fresh ? part : null);
     if (anchor) {
@@ -1493,7 +1493,9 @@ test('both offline stdio profiles find exact German replacement filters without 
       assert.equal(data.status,evidenceCurrent?'documented_variant':'source_recheck');
       assert.equal(data.exact_model,modelLabel);
       assert.equal(data.manufacturer_source,source);
-      assert.equal(data.source_checked,'2026-11-15');
+      const filterCatalogue = JSON.parse(readFileSync(new URL('../src/eco-suite/data/filter-finder-de.json', import.meta.url), 'utf8'));
+      const expectedChecked = filterCatalogue.items.find(i => i.id === model)?.checked_at || filterCatalogue.updated;
+      assert.equal(data.source_checked,expectedChecked);
       assert.equal(data.part_number,evidenceCurrent?part:null);
       assert.equal(typeof data.filter_name,evidenceCurrent?'string':'object');
       if (!evidenceCurrent) assert.equal(data.filter_name,null);
@@ -1895,7 +1897,7 @@ test('both offline stdio profiles resolve the German condensation question and e
     assert.equal(first?.name, name, question);
     assert.equal(first.guide_url, guide);
     assert.equal(first.citation_url, citation);
-    assert.deepEqual([...first.inputSchema.required].sort(), ['room_c','room_rh_pct','surface_c']);
+    assert.deepEqual([...first.inputSchema.required].sort(), ['room_c','room_rh_pct']);
     assert.deepEqual(first, findTools(question).tools[0]);
   }
 
@@ -1923,8 +1925,9 @@ test('both offline stdio profiles resolve the German condensation question and e
   }
   const missingSurface = fullById.get(inputs.length);
   assert.deepEqual(missingSurface, compact.at(-1).result);
-  assert.equal(missingSurface.isError, true);
-  assert.equal(missingSurface.structuredContent, undefined);
+  assert.equal(missingSurface.isError, false);
+  assert.equal(missingSurface.structuredContent.messlage, 'scheibentemperatur_fehlt');
+  assert.equal(missingSurface.structuredContent.condensation_possible, null);
 });
 
 test('German model corrections keep charging temperatures and LED observations on their own window vacuum', async () => {
@@ -2232,7 +2235,7 @@ test('the German mixed laundry decision is discoverable and runnable offline', a
     const found = findTools(question).tools[0];
     assert.equal(found.name, laundryTool);
     assert.equal(found.citation_url, laundryCitation);
-    assert.equal(found.guide_url, laundryCitation + '#laundry-check');
+    assert.equal(found.guide_url, laundryCitation + '#waesche-saisonwechsel');
     assert.deepEqual(found.inputSchema.required, Object.keys(found.example_arguments));
 
     const example = runLocalCommand(finder, ['--example', laundryTool]);

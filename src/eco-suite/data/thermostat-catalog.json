@@ -11,7 +11,7 @@
       "system": "Bridge X liegt diesem Starter Kit bei. Ein bereits vorhandener, kompatibler Thread Border Router kann eine andere Paketwahl ermöglichen; die genaue Freigabe prüfen.",
       "package": "Ein Thermostatkopf, Bridge X und sechs Adapter. USB-C-Ladekabel nicht enthalten. Ein Einzelkopf oder Trio-Pack ist nicht automatisch dasselbe Starter Kit.",
       "care": "Abnehmbarer, per USB-C ladbarer Akku. Die kostenlose App enthält Zeitpläne; zusätzliche Automatisierungen können das optionale AI-Assist-Abo benötigen. Gewünschte Funktion vor dem Kauf prüfen.",
-      "limit": "tado° X und die V3+-Geräte/Internet Bridge sind nicht miteinander kompatibel. Die V3+-Ventiltabelle auf dieser Seite bestätigt keine Passung für X.",
+      "limit": "tado° X und die V3+-Geräte/Internet Bridge sind nicht miteinander kompatibel. Die V3+-Ventiltabelle auf dieser Seite bestätigt keine Passung für X. In diesem Starter Kit ist kein Heizkreis-Regler für die Therme enthalten. Die Bridge X verbindet die Geräte mit dem Netzwerk. Wer Wärme für einen anderen Raum anfordern will, prüft die Anlagenregelung vor Bestellung.",
       "source": "https://shop.tado.com/products/smart-radiator-thermostat-x-starter-kit-1",
       "source_label": "tado°: X Starter Kit, Packung und Kompatibilität",
       "query": "tado Smartes Heizkörper Thermostat X Starter Kit Bridge X",
@@ -30,20 +30,72 @@
       "manual": "https://www.bosch-smarthome.com/res/web/produkt/heizkoerper-thermostat2/pdf/8-750-002-924_BTH-RAD_OM_11L.pdf",
       "manual_label": "Bosch: Anleitung II [+M], Matter-/Thread-Anforderungen",
       "query": "Bosch Heizkörper Thermostat II +M",
-      "status": "verified"
+      "status": "verified",
+      "winter_pick": {
+        "scenario": "Danfoss RAVL und Bosch-Zentrale",
+        "reason": "Beim II [+M] liegt der passende RAVL-Adapter bei. Gleiche die Ventilkennzeichnung mit der Bosch-Skizze ab.",
+        "source": "https://www.bosch-smarthome.com/res/web/produkt/heizkoerper-thermostat2/pdf/8-750-002-943_V001_Valve_adapter_recommendations_ML_20240808.pdf",
+        "checked": "2026-11-26",
+        "values": [
+          "RA-Adapter enthalten",
+          "RAV-Adapter 8750002600 separat",
+          "RAVL-Adapter enthalten"
+        ]
+      }
     },
     {
       "id": "fritz-302",
       "name": "FRITZ!Smart Thermo 302 · Artikel 20003120",
       "role": "Passende FRITZ!Box mit DECT bereits vorhanden",
-      "system": "Laut Produktseite: FRITZ!Box mit DECT-Basis und FRITZ!OS ab 6.83; FRITZ!Box 7312 und 7412 sind ausgenommen. Das genaue Routermodell vor dem Kauf prüfen.",
+      "system": "Keine zusätzliche Bridge nötig: Eine kompatible FRITZ!Box übernimmt die Zentrale per DECT ULE. Voraussetzung: FRITZ!Box mit DECT-Basis und FRITZ!OS ab 6.83; FRITZ!Box 7312 und 7412 sind ausgenommen. Das genaue Routermodell vor dem Kauf prüfen.",
       "package": "Der Hersteller nennt einen Thermo 302, drei AA-Batterien und einen Danfoss-RA-Adapter. Keine FRITZ!Box enthalten. Andere Ventiltypen separat in der Montagehilfe prüfen.",
       "care": "Betrieb mit drei AA-Batterien und DECT-ULE. Der Hersteller schließt Nass- und Feuchträume aus. Das Gerät ist kein Ersatz für eine passende Zentrale.",
       "limit": "Artikelnummer 20003120 und Paketinhalt abgleichen. Nicht allein aus dem Namen FRITZ! oder einem M30-Anschluss auf System- oder Ventilkompatibilität schließen.",
       "source": "https://fritz.com/products/fritz-smart-thermo-302-20003120",
       "source_label": "FRITZ!: Thermo 302, Voraussetzungen und Lieferumfang",
       "query": "FRITZ Smart Thermo 302 20003120",
+      "status": "verified",
+      "winter_pick": {
+        "scenario": "Danfoss RA und passende FRITZ!Box",
+        "reason": "Mit kompatibler DECT-FRITZ!Box brauchst du keine zusätzliche Bridge. Der RA-Adapter mit Anschlussgewinde liegt bei.",
+        "source": "https://fritz.com/apps/knowledge-base/fritz-dect-302/3376_An-welchen-Heizungsventilen-kann-der-FRITZ-Heizkorperregler-eingesetzt-werden?market=de-de",
+        "checked": "2026-11-28",
+        "values": [
+          "RA mit Anschlussgewinde: Adapter enthalten",
+          "RAV-Adapter mit Pin separat",
+          "RAVL-Adapter separat"
+        ]
+      }
+    },
+    {
+      "id": "kasa-ke100",
+      "name": "TP-Link Kasa KE100: Einzelkopf oder KE100 KIT?",
+      "role": "Vorhandenen KH100 erweitern oder erstmals ein Kasa-System einrichten",
+      "system": "Für die Steuerung in der Kasa-App braucht der KE100 den Kasa Hub KH100. Der Kopf funkt zum Hub; der Hub verbindet sich per 2,4-GHz-WLAN mit dem Router. Ein Tapo-Hub mit ähnlichem Namen ist kein belegter Ersatz. Für Matter nennt der Hersteller den Kasa-Hub und aktuelle Firmware.",
+      "package": "KH100 schon vorhanden: Prüfe den KE100-Einzelkopf ohne Hub. Noch kein KH100: Beim KE100 KIT nennt TP-Link einen KE100-Kopf und einen KH100-Hub. Vor dem Kauf die Stückzahl, den genauen Hub und die mitgelieferten Adapter im Angebot abgleichen.",
+      "care": "Der KE100 verwendet zwei AA/LR6-Batterien. Für die in der Hersteller-FAQ beschriebene Fenstererkennung wird ein separater Tapo T110 am selben Kasa-Hub benötigt.",
+      "limit": "TP-Link nennt M30 × 1,5 als Anschluss und dokumentiert Adapter für weitere Ventile. Gleiche Ventil und Inhalt des konkreten EU-Angebots ab. Erst bei bestätigtem Ventil und passendem Paket bestellen.",
+      "source": "https://www.tp-link.com/de/home-networking/smart-thermostat/ke100-kit/",
+      "source_label": "TP-Link: KE100 KIT mit KH100, Lieferumfang und Matter",
+      "manual": "https://www.tp-link.com/de/support/faq/3602/",
+      "manual_label": "TP-Link: Kasa-App, Hub, Funk und Fensterkontakt",
+      "query": "TP-Link Kasa KE100 Einzelkopf ohne Hub",
+      "search_label": "KE100 Einzelkopf ohne Hub",
+      "alternate_query": "TP-Link Kasa KE100 KIT mit KH100 Hub",
+      "alternate_label": "KE100 KIT mit KH100 Hub",
+      "checked": "2026-11-27",
       "status": "verified"
     }
-  ]
+  ],
+  "winter_comparison": {
+    "columns": [
+      "Danfoss RA",
+      "Danfoss RAV",
+      "Danfoss RAVL"
+    ],
+    "order": [
+      "bosch-ii-m",
+      "fritz-302"
+    ]
+  }
 }

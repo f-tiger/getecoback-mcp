@@ -1,18 +1,19 @@
+import {asksAboutSweatingIndoorWindow, asksForLaundryCostComparison, atticCoolingWithoutCrossflow, balconyThresholdMoisture, boschCalibration, boschDry, boschDryFilter, boschDryerCare, boschDryerCareComparison, boschDryerDrain, carHeaterOutlet, comfeeDrainHose, comfeeMpphOffer, comfeeVariant, coolingDiscountReference, dehumidifierDiscountReference, directHeat, exactGermanHouseholdTask, exactWindowShadeMeasurement, excludesPortableCoolingStorage, ex105Exhaust, ex105Offer, ex105Sound, festiveLights, fmSolarMobileFit, gasHeatCost, proBreeze12lModelChoice, saros10rFloorPrep, meacoDd8lProGarage, portaSplitDefrost, portaSplitOutdoorNoise, granulateDryingChoice, heatedRackCost, heatedRackModels, highCoolingLoadDecision, infraredAnnualCost, infraredRoomWatts, infraredThermostatFit, karcherBagDecision, karcherCartridgeDecision, klarsteinPackage, laundryMeasuredFollowUp, laundryRatedPower, laundryWithoutDryer, lowLoadMeterGuide, mentionsLaundryDryer, meacoArete20lComparison, offlineThermostatChoice, portableCoolingStorage, portaSplitDelivery, portaSplitMonoblockChoice, showerFlow, siemensFilterDecision, thermostatReferenceRoom, tadoXRoomTemperature, tadoXVaillantAdapter, stadlerLukasColdEvidence, tinecoS7FlashDry, tinecoS7Variant, vacuumOffer, ventilationRebound, wetWindowDiagnosis} from './german-household-intent.mjs?v=8a51d5de27d2';
 import {mieleBagTask} from './miele-beutel-intent.mjs';
 import {asksForTrotecTtk70Filter} from './trotec-ttk70-hepa-filter-intent.mjs';
 import {asksForNarrowKaercherNozzle, asksForWindowVacClearance, focusWindowVacQuestion, glassvacModel, windowVacCharging} from './kaercher-saugduese-intent.mjs';
-import {asksAboutCoffeeFilterMaintenance, asksForCoffeeWaterFilterMatch} from './kaffee-wasserfilter-intent.mjs';
-import {asksForTrotecTtk75EcoConditions, namesTrotecTtk75Eco} from './trotec-ttk75-eco-intent.mjs';
+import {asksAboutCoffeeFilterMaintenance, asksForCoffeeWaterFilterMatch} from './kaffee-wasserfilter-intent.mjs?v=99bfa4094412';
+import {asksForTrotecTtk75EcoConditions, asksForTrotecTtk75EcoOffer, namesTrotecTtk75Eco} from './trotec-ttk75-eco-intent.mjs?v=00b40528209b';
 import {asksForCoolingNoiseComparison} from './cooling-noise-intent.mjs?v=f0bcc0785943';
 import {asksForTesamollWindowProfile} from './tesamoll-profile-intent.mjs';
 import {exactGermanFilterModel} from './exact-filter-intent.mjs';
-import {philipsHumidifierFilterSection} from './philips-humidifier-filter-intent.mjs';
-import {asksForElectricBlanketCost, isElectricBlanketQuestion} from './electric-blanket-cost-intent.mjs';
+import {philipsHumidifierFilterSection} from './philips-humidifier-filter-intent.mjs?v=537af20b39fb';
+import {asksForBeurerWarmthModelFit, asksForElectricBlanketCost, beurerWarmthModelGuide, isElectricBlanketQuestion} from './electric-blanket-cost-intent.mjs?v=2f8767c00a87';
 import {asksForHygrometerComparison} from './hygrometer-comparison-intent.mjs';
 import {asksForN90ModelIdentity, namesAnotherPacWithoutN90} from './n90-model-intent.mjs';
 import {asksForPortaSplitWindowLip, namesDifferentPortaSplit, namesOriginalPortaSplitExactly} from './portasplit-fensterfalz-intent.mjs?v=66ae5fbd590d';
 import {asksForCellarVentilationCheck} from './cellar-ventilation-intent.mjs';
-import {asksForDehumidifierDrainRoute} from './dehumidifier-drain-intent.mjs';
+import {asksForDehumidifierDrainRoute} from './dehumidifier-drain-intent.mjs?v=f6bce24817e8';
 
 const german = {ä:'ae', ö:'oe', ü:'ue', ß:'ss'};
 const normalize = value => String(value).toLowerCase()
@@ -232,21 +233,12 @@ function matchWeight(term, root, entry) {
   return Math.max(body, Math.min(reference, 2));
 }
 
-function asksForLaundryCostComparison(terms) {
-  return terms.some(term => /^(?:waesche)?trockner(?:s|n)?$/.test(term)) &&
-    terms.some(term => /^(?:luft)?entfeuchter(?:s|n)?$/.test(term)) &&
-    terms.some(term => /^(?:(?:waesche|wasch)?ladung(?:en)?|trocknungsgang|trocknungsgaenge)$/.test(term)) &&
-    terms.some(term => /^(?:kosten|kostet|stromkosten|stromgeld|euro|billiger|guenstiger)$/.test(term)) &&
-    !terms.some(term => /^(?:kaufpreis|anschaffung|amortis|rentier|rechnet|gleichzeitig$|ausgeschaltet$|abgeschaltet$)/.test(term));
-}
-
 const singleLaundryTool = 'luftentfeuchter_waesche_einzelkosten';
 function asksForSingleLaundryCost(query) {
   if (!/\b(?:luft)?entfeuchter(?:s|n)?\b/.test(query) ||
       !/\b(?:kostet|kosten|stromkosten|strompreis|stromgeld|euro|cent)\b/.test(query)) return false;
   if (/\b(?:gleichzeitig|parallel|zusammen|abgeschaltet|ausgeschaltet|kaufpreis|anschaffung[a-z]*|amortis[a-z]*|rentier[a-z]*|rechnet|typenschild|nennleistung|nennwatt|herstellerangabe[a-z]*)\b/.test(query)) return false;
-  const hasDryer = /\b(?:waesche)?trockner(?:s|n)?\b/.test(query);
-  if (hasDryer && !/\b(?:kein(?:en)?|ohne(?:\s+(?:den|einen|meinen))?)\s+(?:waesche)?trockner\b/.test(query)) return false;
+  if (mentionsLaundryDryer(query)) return false;
   return /\b(?:waesche(?:ladung(?:en)?)?|waschladung(?:en)?|ladung(?:en)?|trocknungsgang|trocknungsdurchgang)\b/.test(query) ||
     /\b(?:durchschnittlich[a-z]*|mittler[a-z]*|gemittelt[a-z]*)\b/.test(query) && /\b(?:stunden?|laufzeit)\b/.test(query);
 }
@@ -292,7 +284,7 @@ function asksAboutGlassvacFault(query) {
 const windowDewPointTool = 'fenster_oberflaeche_taucheck';
 const temperatureValue = String.raw`[+−-]?\d{1,2}(?:[.,]\d+)?\s*(?:°\s*c\b|grad\b)`;
 const roomLabel = String.raw`(?:raumtemperatur|zimmertemperatur|innenraum|raum|zimmer|schlafzimmer|wohnzimmer|kinderzimmer|innen\s+sind es)`;
-const roomTemperature = new RegExp(String.raw`\b${roomLabel}\b(?:\s+(?:hat|sind|ist|beträgt|betraegt|liegt bei)){0,2}\s*[:=]?\s*${temperatureValue}|${temperatureValue}\s+(?:im|in der)\s+${roomLabel}\b`);
+const roomTemperature = new RegExp(String.raw`\b${roomLabel}\b(?:\s+(?:hat|sind(?: es)?|ist|beträgt|betraegt|liegt bei)){0,2}\s*[:=]?\s*${temperatureValue}|${temperatureValue}\s+(?:(?:im|in der)\s+${roomLabel}|raumtemperatur|zimmertemperatur)\b`);
 const measuredSurface = String.raw`(?:glas(?:oberflaeche)?|(?:innen|fenster)?scheibe|scheibentemperatur|(?:innen|aussen)?wand(?:oberflaeche)?)`;
 const surfaceTemperature = new RegExp(String.raw`\b${measuredSurface}\b(?:\s+(?:innen|hat|misst|zeigt|ist|nur|bei|liegt bei)){0,3}\s*[:=]?\s*${temperatureValue}|${temperatureValue}\s+(?:am|an der|auf der)\s+${measuredSurface}\b`);
 const humidityField = String.raw`(?:(?:relative[rn]?)\s+(?:luft)?feucht(?:e|igkeit)|(?:raum)?luftfeucht(?:e|igkeit)|rf|rh)`;
@@ -307,12 +299,23 @@ function asksAboutOtherWindowSurface(query) {
   return wetExterior.test(query) && !dryExterior.test(query);
 }
 
+const unrelatedWindowTask = /\b(?:auto|pkw|wohnmobil|ablaufschlauch|abluftschlauch|gummilippe|abziehlippe|saugduese|fenstersauger\w*reparatur)\b/;
+
 function asksForMeasuredIndoorDewPoint(query) {
   const condensation = /\b(?:taupunkt\w*|tauwasser\w*|kondens(?:at|wasser|ation|iert)\w*|beschla(?:eg|g)\w*|nass\w*)\b/;
-  const differentTask = /\b(?:auto|pkw|wohnmobil|ablaufschlauch|abluftschlauch|gummilippe|abziehlippe|saugduese|fenstersauger\w*reparatur)\b/;
   const unmeasured = /\b(?:schaetze|geschaetzt|geraten|nicht gemessen)\b|\bgemessen\b[^,.!?;]{0,25}\bnicht\b/;
-  return condensation.test(query) && !differentTask.test(query) && !unmeasured.test(query) &&
+  return (condensation.test(query) || asksAboutSweatingIndoorWindow(query)) && !unrelatedWindowTask.test(query) && !unmeasured.test(query) &&
     roomTemperature.test(query) && roomHumidity.test(query) && surfaceTemperature.test(query);
+}
+
+function asksForIndoorDewPointThreshold(query) {
+  const indoorGlass = /\b(?:innen(?:scheibe|fenster)|fenster(?:scheibe)?|scheibe)\b/;
+  const condensation = /\b(?:kondens\w*|beschla(?:eg|g)\w*|tauwasser\w*)\b/;
+  const threshold = /\b(?:ab welcher temperatur|ab wie viel grad)\b/;
+  const directDewPoint = /\b(?:taupunkt berechnen|wie (?:hoch|niedrig) ist (?:mein|der) taupunkt)\b/;
+  const wantsThreshold = directDewPoint.test(query) ||
+    (indoorGlass.test(query) && condensation.test(query) && threshold.test(query));
+  return wantsThreshold && !unrelatedWindowTask.test(query) && roomTemperature.test(query) && roomHumidity.test(query);
 }
 
 export function findCatalogueTools(index, {query='', category='', name=null}={}) {
@@ -320,8 +323,10 @@ export function findCatalogueTools(index, {query='', category='', name=null}={})
   const exact = normalize(bounded.trim());
   const focus = focusWindowVacQuestion(exact);
   if (focus === null) return [];
+  const excludeStorage = excludesPortableCoolingStorage(focus.query);
   const eligible = entry => (!category || category === entry.tool.category) &&
     (name === null || name === entry.tool.name) &&
+    (!excludeStorage || entry.tool.name !== portableCoolingStorage.tool) &&
     (!focus.omitPrefix || !entry.tool.name.startsWith(focus.omitPrefix));
   if (!exact) return query.length === bounded.length ? index.filter(eligible).map(entry => entry.tool) : [];
   if (query.length === bounded.length) {
@@ -344,6 +349,12 @@ export function findCatalogueTools(index, {query='', category='', name=null}={})
   const philipsFilter = philipsHumidifierFilterSection(focus.query);
   const philipsFilterTool = 'philips_verdunsterfilter_zuordnung';
   const blanketQuestion = isElectricBlanketQuestion(focus.query);
+  if (asksForBeurerWarmthModelFit(focus.query)) {
+    const guide = index.find(entry => entry.tool.name === 'ratgeber_suche' && eligible(entry));
+    if (!guide) return [];
+    const citation_url = 'https://getecoback.com'+beurerWarmthModelGuide.path;
+    return [{...guide.tool, citation_url, guide_url:citation_url+'#'+beurerWarmthModelGuide.id}];
+  }
   const blanketCost = asksForElectricBlanketCost(focus.query);
   const blanketCostTool = 'heizdecke_stromkosten_nennleistung';
   const hygrometerComparison = asksForHygrometerComparison(focus.query);
@@ -357,6 +368,12 @@ export function findCatalogueTools(index, {query='', category='', name=null}={})
   const trotecFilter = asksForTrotecTtk70Filter(focus.query);
   const trotecFilterTool = 'trotec_ttk70_hepa_filter_generation';
   const trotecConditions = asksForTrotecTtk75EcoConditions(focus.query);
+  if (asksForTrotecTtk75EcoOffer(focus.query)) {
+    const guide = index.find(entry => entry.tool.name === 'ratgeber_suche' && eligible(entry));
+    if (!guide) return [];
+    const citation_url = 'https://getecoback.com/guide/trotec-luftentfeuchter-test.html';
+    return [{...guide.tool, citation_url, guide_url:citation_url + '#ttk75-angebot'}];
+  }
   const trotecTool = 'trotec_ttk75_eco_pruefpunkt';
   const trotecOnly = namesTrotecTtk75Eco(focus.query) && !/\b(?:meaco|arete|comfee|pac[ -]*n[ -]*90|8004399512351)\b/.test(focus.query);
   const coolingNoise = asksForCoolingNoiseComparison(focus.query);
@@ -370,6 +387,39 @@ export function findCatalogueTools(index, {query='', category='', name=null}={})
     asksForPortaSplitWindowLip(focus.query);
   const portaSplitVariant = namesDifferentPortaSplit(focus.query);
   const portaSplitLipTool = 'midea_portasplit_fensterfalz_pruefen';
+  const measuredDewPoint = asksForMeasuredIndoorDewPoint(focus.query) || asksForIndoorDewPointThreshold(focus.query);
+  const shade = measuredDewPoint ? null : exactWindowShadeMeasurement(focus.query);
+  if (shade) {
+    const guideSearch = index.find(entry => entry.tool.name === shade.tool && eligible(entry));
+    if (guideSearch) {
+      const citation_url = 'https://getecoback.com' + shade.path;
+      return [{...guideSearch.tool, citation_url, guide_url:citation_url + '#' + shade.id}];
+    }
+  }
+  const householdTask = exactGermanHouseholdTask(focus.query);
+  if (householdTask === laundryRatedPower || householdTask === laundryWithoutDryer || householdTask === comfeeDrainHose) {
+    const match = index.find(entry => entry.tool.name === householdTask.tool && eligible(entry));
+    if (!match) return [];
+    const citation_url = 'https://getecoback.com' + householdTask.path;
+    return [{...match.tool, citation_url, guide_url:citation_url + '#' + householdTask.id}];
+  }
+  const comparisonGuide = householdTask === granulateDryingChoice || householdTask === heatedRackCost || householdTask === heatedRackModels || householdTask === coolingDiscountReference || householdTask === portaSplitMonoblockChoice || householdTask === portaSplitDelivery || householdTask === fmSolarMobileFit || householdTask === atticCoolingWithoutCrossflow || householdTask === boschDryFilter || householdTask === meacoArete20lComparison || householdTask === dehumidifierDiscountReference ||
+    householdTask === offlineThermostatChoice || householdTask === boschCalibration || householdTask === tadoXVaillantAdapter || householdTask === tadoXRoomTemperature || householdTask === siemensFilterDecision ||
+    householdTask === gasHeatCost || householdTask === proBreeze12lModelChoice || householdTask === saros10rFloorPrep || householdTask === meacoDd8lProGarage || householdTask === portaSplitDefrost || householdTask === portaSplitOutdoorNoise || householdTask === carHeaterOutlet || householdTask === infraredAnnualCost || householdTask === infraredThermostatFit ||
+    householdTask === tinecoS7FlashDry || householdTask === tinecoS7Variant || householdTask === lowLoadMeterGuide ||
+    householdTask === karcherCartridgeDecision || householdTask === karcherBagDecision ||
+    householdTask === laundryMeasuredFollowUp || householdTask === comfeeMpphOffer || householdTask === ex105Exhaust || householdTask === ex105Offer || householdTask === ex105Sound ||
+    householdTask === highCoolingLoadDecision || householdTask === boschDryerCareComparison ||
+    householdTask === balconyThresholdMoisture || householdTask === ventilationRebound || householdTask === thermostatReferenceRoom || householdTask === stadlerLukasColdEvidence || (householdTask === wetWindowDiagnosis && !measuredDewPoint);
+  if (householdTask === boschDry || householdTask === boschDryerCare || householdTask === boschDryerDrain || householdTask === comfeeVariant || householdTask === festiveLights || householdTask === showerFlow || householdTask === directHeat || householdTask === klarsteinPackage || householdTask === infraredRoomWatts || comparisonGuide) {
+    const guideSearch = index.find(entry => entry.tool.name === householdTask.tool && eligible(entry));
+    if (guideSearch) {
+      const citation_url = 'https://getecoback.com' + householdTask.path;
+      return [{...guideSearch.tool, citation_url, guide_url:citation_url + '#' + householdTask.id}];
+    }
+    if (!comparisonGuide) return [];
+  }
+
   const singleLaundry = asksForSingleLaundryCost(focus.query);
   const fritzValve = asksForFritzValveAdapter(focus.query);
   const nonIndoorGlass = asksAboutOtherWindowSurface(focus.query);
@@ -431,6 +481,7 @@ export function findCatalogueTools(index, {query='', category='', name=null}={})
   else if (philipsFilter) preferredName = philipsFilterTool;
   else if (asksForWindowVacClearance(focus.query)) preferredName = 'fenstersauger_sprossenfenster_duesenbreite';
   else if (narrowNozzle) preferredName = narrowNozzleTool;
+  else if (householdTask === vacuumOffer) preferredName = vacuumOffer.tool;
   else if (mieleBags === 'single') preferredName = 'miele_hyclean_beutel_vollstaendige_modellzeile';
   else if (mieleBags === 'pair') preferredName = 'miele_zwei_sauger_vorrat_beutel_abluftfilter_getrennt';
   else if (coffeeFilterMatch) preferredName = coffeeFilterTool;
@@ -444,10 +495,11 @@ export function findCatalogueTools(index, {query='', category='', name=null}={})
   else if (trotecConditions) preferredName = trotecTool;
   else if (asksForDehumidifierDrainRoute(focus.query)) preferredName = 'entfeuchter_ablaufcheck';
   else if (cellarVentilation) preferredName = cellarVentilationTool;
-  else if (!nonIndoorGlass && asksForMeasuredIndoorDewPoint(focus.query)) preferredName = windowDewPointTool;
+  else if (!nonIndoorGlass && measuredDewPoint) preferredName = windowDewPointTool;
   else if (fritzValve) preferredName = fritzValveTool;
+  else if (householdTask && householdTask !== wetWindowDiagnosis) preferredName = householdTask.tool;
   else if (singleLaundry) preferredName = singleLaundryTool;
-  else if (asksForLaundryCostComparison(tokens)) preferredName = 'waesche_trocknungskosten';
+  else if (asksForLaundryCostComparison(focus.query)) preferredName = 'waesche_trocknungskosten';
   else if (asksForHumidifierEfficiency(focus.query)) preferredName = 'befeuchter_nennwatt_abgabeleistung_bezug';
   else if (asksAboutGlassvacFault(focus.query)) return results.filter(tool => tool.name !== glassvacTemperatureTool);
   else if (asksForGlassvacTemperature(focus.query)) preferredName = glassvacTemperatureTool;
