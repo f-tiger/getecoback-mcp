@@ -6,6 +6,7 @@
 // No SDK dependency on purpose: this is a small, auditable JSON-RPC loop over
 // stdio, so the package installs with zero transitive dependencies.
 
+import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { TOOLS, callTool } from "./tools.mjs";
 import { CELLAR_RESOURCE, CELLAR_RESOURCE_TEXT } from "./cellar-resource.mjs";
@@ -13,7 +14,8 @@ import { CELLAR_RESOURCE, CELLAR_RESOURCE_TEXT } from "./cellar-resource.mjs";
 const PROTOCOL_VERSION = "2025-06-18";
 import {pageTools} from './eco-suite/src/mcp-pagination.mjs';
 
-const SERVER_INFO = { name: "getecoback-raumklima", version: "1.22.27" };
+const { version: PKG_VERSION } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const SERVER_INFO = { name: "getecoback-raumklima", version: PKG_VERSION };
 const assistant = process.argv.slice(2).includes('--compact') ? await import('./assistant-tools.mjs') : null;
 const availableTools = assistant?.ASSISTANT_TOOLS ?? TOOLS;
 const runTool = assistant?.callAssistantTool ?? callTool;
