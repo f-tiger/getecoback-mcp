@@ -16,9 +16,11 @@ import {pageTools} from './eco-suite/src/mcp-pagination.mjs';
 
 const { version: PKG_VERSION } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const SERVER_INFO = { name: "getecoback-raumklima", version: PKG_VERSION };
-const assistant = process.argv.slice(2).includes('--compact') ? await import('./assistant-tools.mjs') : null;
-const availableTools = assistant?.ASSISTANT_TOOLS ?? TOOLS;
-const runTool = assistant?.callAssistantTool ?? callTool;
+const cliArgs = process.argv.slice(2);
+const curated = cliArgs.includes('--curated') ? await import('./curated-tools.mjs') : null;
+const assistant = !curated && cliArgs.includes('--compact') ? await import('./assistant-tools.mjs') : null;
+const availableTools = curated?.CURATED_TOOLS ?? assistant?.ASSISTANT_TOOLS ?? TOOLS;
+const runTool = curated?.callCuratedTool ?? assistant?.callAssistantTool ?? callTool;
 const resourceHint = 'Bei Fragen zu kalten Kellern findest du über resources/list eine offline lesbare Quellenübersicht zu Prüfbedingungen und Kondensatablauf.';
 
 function send(msg) {
@@ -42,9 +44,9 @@ async function handle(msg) {
   if (method === "initialize") {
     return result(id, {
       protocolVersion: PROTOCOL_VERSION,
-      capabilities: { tools: {}, resources: {} },
+      capabilities: curated ? { tools: {}, resources: {}, prompts: {} } : { tools: {}, resources: {} },
       serverInfo: SERVER_INFO,
-      instructions: assistant ? `${assistant.INSTRUCTIONS} ${resourceHint}` : resourceHint,
+      instructions: curated ? curated.CURATED_INSTRUCTIONS : (assistant ? `${assistant.INSTRUCTIONS} ${resourceHint}` : resourceHint),
     });
   }
   if (method === "notifications/initialized" || method === "initialized") {
@@ -56,14 +58,33 @@ async function handle(msg) {
   if (method === "resources/list" || method === "resources/templates/list") {
     if (isNotification) return;
     if (!resourceParams || params?.cursor !== undefined) return failure(id, -32602, 'Invalid resource listing parameters');
-    return result(id, method === "resources/list" ? {resources:[CELLAR_RESOURCE]} : {resourceTemplates:[]});
+    const resources = curated ? curated.CURATED_RESOURCES : [CELLAR_RESOURCE];
+    return result(id, method === "resources/list" ? {resources} : {resourceTemplates:[]});
   }
   if (method === "resources/read") {
     if (isNotification) return;
     const uri = params?.uri;
     if (!resourceParams || typeof uri !== 'string' || !uri) return failure(id, -32602, 'A resource URI is required');
+    if (curated) {
+      const hit = curated.readCuratedResource(uri);
+      if (!hit) return failure(id, -32002, 'Resource not found');
+      return result(id, {contents:[hit]});
+    }
     if (uri !== CELLAR_RESOURCE.uri) return failure(id, -32002, 'Resource not found');
     return result(id, {contents:[{uri, mimeType:CELLAR_RESOURCE.mimeType, text:CELLAR_RESOURCE_TEXT}]});
+  }
+  if (curated && method === "prompts/list") {
+    if (isNotification) return;
+    if (!resourceParams || params?.cursor !== undefined) return failure(id, -32602, 'Invalid prompt listing parameters');
+    return result(id, { prompts: curated.CURATED_PROMPTS });
+  }
+  if (curated && method === "prompts/get") {
+    if (isNotification) return;
+    const promptName = params?.name;
+    if (!resourceParams || typeof promptName !== 'string' || !promptName) return failure(id, -32602, 'A prompt name is required');
+    const promptResult = curated.getCuratedPrompt(promptName, params?.arguments);
+    if (!promptResult) return failure(id, -32602, `Unknown or incomplete prompt: ${promptName}`);
+    return result(id, promptResult);
   }
   if (method === "tools/list") {
     const page = pageTools(availableTools,params?.cursor,SERVER_INFO.version);

@@ -87,7 +87,33 @@ if (filterChanged) {
 }
 
 const tools = await collectToolPages(cursor=>rpc("tools/list",cursor ? {cursor}:{}));
-const rows = tools
+
+// Fetch the 14 flagship tools from ?profile=curated so README.md stays scannable
+// instead of bloating to 267 KB with all 2,030+ catalogue rows.
+let curatedTools = [];
+try {
+  const curatedUrl = URL_MCP.includes('?') ? `${URL_MCP}&profile=curated` : `${URL_MCP}?profile=curated`;
+  const res = await fetch(curatedUrl, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      "user-agent": SYNC_UA,
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
+  });
+  if (res.ok) {
+    const raw = await res.text();
+    const lines = raw.split("\n").filter((l) => l.startsWith("data:"));
+    const parsed = JSON.parse(lines.length ? lines[lines.length - 1].slice(5).trim() : raw);
+    if (Array.isArray(parsed?.result?.tools) && parsed.result.tools.length > 0) {
+      curatedTools = parsed.result.tools;
+    }
+  }
+} catch {}
+
+const tableTools = curatedTools.length > 0 ? curatedTools : tools.slice(0, 14);
+const rows = tableTools
   .map((t) => `| \`${t.name}\` | ${englishHalf(t.description).replace(/\|/g, "\\|")} |`)
   .join("\n");
 
@@ -99,7 +125,7 @@ const next = readme
 
 if (next !== readme) {
   writeFileSync("README.md", next);
-  console.log(`README updated — ${tools.length} tools`);
+  console.log(`README updated — ${tableTools.length} curated rows (${tools.length} total tools)`);
 } else {
-  console.log(`No change — ${tools.length} tools`);
+  console.log(`No change — ${tableTools.length} curated rows (${tools.length} total tools)`);
 }
