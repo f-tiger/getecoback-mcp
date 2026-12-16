@@ -1,17 +1,17 @@
-# EcoBack Raumklima — MCP Server (v1.25.0)
+# EcoBack Raumklima — MCP Server (v1.26.0)
 
 **Zero-auth, deterministic MCP server for German (DACH) household physics, room climate, electricity costs, and exact appliance spare-part matching.**
 
-- **Recommended Curated Profile (`?profile=curated` / `--curated`)**: **14 flagship tools** with full MCP 2026 annotations (`readOnlyHint`, `destructiveHint: false`, `idempotentHint`, `openWorldHint: false`), **4 offline evidence `resources`**, **6 bilingual `prompts`**, plus built-in search/execution across the full **<!-- count -->2031<!-- /count -->-tool** catalogue — no tool-list bloat, zero API keys, zero affiliate links in MCP payloads.
+- **Recommended Curated Profile (`?profile=curated` / `--curated`)**: **16 flagship tools** with full MCP 2026 annotations (`readOnlyHint`, `destructiveHint: false`, `idempotentHint`, `openWorldHint: false`), **4 offline evidence `resources`**, **6 bilingual `prompts`**, plus built-in search/execution across the full **<!-- count -->2033<!-- /count -->-tool** catalogue — no tool-list bloat, zero API keys, zero affiliate links in MCP payloads.
 - **Full Catalogue**: [Searchable tool directory](https://getecoback.com/mcp.html#tools) · [Official MCP Registry (Hosted)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.f-tiger%2Fhvac-btu-heat-klimaanlage/versions/latest) · [Official MCP Registry (Local MCPB)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.f-tiger%2Fecoback-local-tools/versions/latest)
 
-[Quickstart & Install](#connect) · [Curated 14-Tool Profile](#kuratiert) · [VS Code Setup](#lokales-ecoback-in-vs-code) · [Offline Resources](#quellen-fuer-einen-kalten-keller-offline-lesen) · [Find Tools Offline](#find-tools-offline)
+[Quickstart & Install](#connect) · [Curated 16-Tool Profile](#kuratiert) · [VS Code Setup](#lokales-ecoback-in-vs-code) · [Offline Resources](#quellen-fuer-einen-kalten-keller-offline-lesen) · [Find Tools Offline](#find-tools-offline)
 
 ---
 
 ## Connect
 
-### Recommended: Hosted Streamable HTTP (Curated 14 Tools + Resources + Prompts) {#kuratiert}
+### Recommended: Hosted Streamable HTTP (Curated 16 Tools + Resources + Prompts) {#kuratiert}
 
 Works instantly in **Claude Code**, **Cursor**, **VS Code Copilot**, **Windsurf**, and any Streamable HTTP MCP client with zero installation:
 
@@ -32,19 +32,19 @@ claude mcp add --transport http getecoback "https://getecoback.com/mcp/v1?profil
 
 | Hosted Endpoint | Tools Exposed | Resources | Prompts | Best For |
 |---|---:|---:|---:|---|
-| `https://getecoback.com/mcp/v1?profile=curated` | **14** (12 flagship + search/run) | **4** | **6** | **Recommended** — Claude, Cursor, VS Code, ChatGPT |
+| `https://getecoback.com/mcp/v1?profile=curated` | **16** (14 flagship + search/run) | **4** | **6** | **Recommended** — Claude, Cursor, VS Code, ChatGPT |
 | `https://getecoback.com/mcp/v1?profile=compact` | 2 (search + run) | 1 | 0 | Ultra-minimal context window |
-| `https://getecoback.com/mcp/v1` | <!-- count -->2031<!-- /count --> (paginated) | 0 | 0 | Full-catalogue indexers & scripts |
+| `https://getecoback.com/mcp/v1` | <!-- count -->2033<!-- /count --> (paginated) | 0 | 0 | Full-catalogue indexers & scripts |
 
 ### Local Stdio (`npx` or Git Clone, Zero Dependencies)
 
 Run completely offline on Node.js 18+ (Node 22 recommended) with zero transitive npm dependencies:
 
 ```sh
-# Recommended: curated 14 flagship tools + 4 resources + 6 prompts
+# Recommended: curated 16 flagship tools + 4 resources + 6 prompts
 npx -y github:f-tiger/getecoback-mcp --curated
 
-# Full 2,031-tool local server (default)
+# Full 2,033-tool local server (default)
 npx -y github:f-tiger/getecoback-mcp
 ```
 
@@ -139,7 +139,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri"
 
 ### Find tools offline
 
-Search all <!-- count -->2031<!-- /count --> local tools offline by German question or exact tool name:
+Search all <!-- count -->2033<!-- /count --> local tools offline by German question or exact tool name:
 
 ```sh
 node src/find-tools.mjs 'Kann ich den Abflussschlauch nach oben führen?'
@@ -152,7 +152,7 @@ node src/find-tools.mjs --example waesche_trocknungskosten
 
 ## Flagship Tools (Curated Profile)
 
-Every curated call returns deterministic `structuredContent`, `citation_url`, and a non-commercial `interactive_url` to the matching web calculator. Need one of the other **<!-- count -->2031<!-- /count -->** specialized tools? Call `ecoback_werkzeug_finden` + `ecoback_werkzeug_ausfuehren` or browse [getecoback.com/mcp.html#tools](https://getecoback.com/mcp.html#tools).
+Every curated call returns deterministic `structuredContent`, `citation_url`, and a non-commercial `interactive_url` to the matching web calculator. Need one of the other **<!-- count -->2033<!-- /count -->** specialized tools? Call `ecoback_werkzeug_finden` + `ecoback_werkzeug_ausfuehren` or browse [getecoback.com/mcp.html#tools](https://getecoback.com/mcp.html#tools).
 
 | Tool | What it answers |
 |---|---|
@@ -169,6 +169,8 @@ Every curated call returns deterministic `structuredContent`, `citation_url`, an
 | `stromtarife_bonus_vergleichen` | Compare two electricity offers including one-time incentives and recurring costs. |
 | `btu_empfehlung` | Estimate cooling capacity in BTU/h from room area and sun exposure, using the website's baseline of 340 BTU/h per m². Consider a detailed load calculation for large rooms. |
 | `luftreiniger_ersatzfilter_zuordnung` | Resolve manufacturer-documented replacement filters for exact German models. |
+| `typenschild_ersatzteil_zuordnung` | Resolve exact German appliance spare-part numbers, EANs, and radiator valve adapters from nameplate or flange mm. |
+| `produktkategorie_modellvergleich` | Compare verified DACH household appliance specs, roles, and pre-purchase limits across 12 categories. |
 | `ecoback_werkzeug_finden` | Find tools and reviewed guide sections. |
 | `ecoback_werkzeug_ausfuehren` | Run a matching EcoBack tool with your own inputs. |
 <!-- tools:end -->

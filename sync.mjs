@@ -112,7 +112,7 @@ try {
   }
 } catch {}
 
-const tableTools = curatedTools.length > 0 ? curatedTools : tools.slice(0, 14);
+const tableTools = curatedTools.length > 0 ? curatedTools : tools.slice(0, 16);
 const rows = tableTools
   .map((t) => `| \`${t.name}\` | ${englishHalf(t.description).replace(/\|/g, "\\|")} |`)
   .join("\n");

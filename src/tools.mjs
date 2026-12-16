@@ -7,6 +7,7 @@
 // runs every tool here against the hosted one and fails on any difference.
 
 import {expandedTools, expandedCall, isExpandedTool} from './eco-suite/src/mcp-expanded.mjs';
+import {LAUNDRY_ENTRY_TOOL, LAUNDRY_ENTRY_URL} from './eco-suite/src/laundry-mcp-entry.mjs';
 import { drainTool, drainDecision } from './drain.mjs';
 
 export const DISCLOSURE =
@@ -289,7 +290,14 @@ function estimateCoolingLoad(qm, sun = 1) {
 }
 
 export async function callTool(name, args) {
-  if (isExpandedTool(name)) return expandedCall(name, args);
+  if (isExpandedTool(name)) {
+    const result = expandedCall(name, args);
+    if (name === LAUNDRY_ENTRY_TOOL && !result.isError && result.structuredContent) {
+      const structuredContent = { ...result.structuredContent, entry_url: LAUNDRY_ENTRY_URL };
+      return { ...result, structuredContent, content: [{ type: 'text', text: JSON.stringify(structuredContent, null, 2) }] };
+    }
+    return result;
+  }
   if (name === drainTool.name) return drainDecision(args);
   const a = args || {};
   if (name === "geraet_wahl") {

@@ -15,6 +15,8 @@ export const CURATED_TOOL_NAMES = [
   'stromtarife_bonus_vergleichen',
   'btu_empfehlung',
   'luftreiniger_ersatzfilter_zuordnung',
+  'typenschild_ersatzteil_zuordnung',
+  'produktkategorie_modellvergleich',
 ];
 
 const CURATED_TOOL_SET = new Set(CURATED_TOOL_NAMES);
@@ -33,6 +35,8 @@ const CURATED_TITLES = {
   stromtarife_bonus_vergleichen: 'German Electricity Tariff & Bonus Comparison',
   btu_empfehlung: 'Room Cooling Capacity Estimate (BTU/h)',
   luftreiniger_ersatzfilter_zuordnung: 'German Air Purifier Original Replacement Filter Lookup',
+  typenschild_ersatzteil_zuordnung: 'German Appliance Spare-Part & Valve Adapter Nameplate Matcher',
+  produktkategorie_modellvergleich: 'DACH Verified Household Product Category Comparison (12 Categories)',
   ecoback_werkzeug_finden: 'Search Full EcoBack 2,030+ Household Tool Catalogue',
   ecoback_werkzeug_ausfuehren: 'Execute Any Found EcoBack Household Tool',
 };
@@ -50,16 +54,27 @@ const INTERACTIVE_URLS = {
   stromtarife_bonus_vergleichen: 'https://getecoback.com/stromtarif-werkstatt.html?utm_source=mcp&utm_medium=agent_tool',
   btu_empfehlung: 'https://getecoback.com/rechner.html?utm_source=mcp&utm_medium=agent_tool',
   luftreiniger_ersatzfilter_zuordnung: 'https://getecoback.com/ersatzfilter.html?utm_source=mcp&utm_medium=agent_tool#finder',
+  typenschild_ersatzteil_zuordnung: 'https://getecoback.com/produkte.html?utm_source=mcp&utm_medium=agent_tool#ersatzteile-pruefen',
+  produktkategorie_modellvergleich: 'https://getecoback.com/produkte.html?utm_source=mcp&utm_medium=agent_tool#katalog',
 };
 
+const PREFILLABLE_KEYS = new Set([
+  'qm', 'sonne', 'daemmung', 'strompreis_euro_kwh', 'watt', 'stunden_pro_tag', 'tage',
+  'room_c', 'room_rh_pct', 'surface_c', 'aussen_temp_c', 'aussen_luftfeuchte_prozent', 'innen_temp_c',
+  'temperatur_c', 'relative_feuchte_pct', 'modell', 'model', 'drain', 'problem', 'purpose',
+  'humidity', 'temperature', 'gemessen_kwh', 'messdauer_stunden', 'arbeitspreis_kwh',
+  'trockner_kwh', 'entfeuchter_kwh', 'strompreis_eur_kwh', 'ventil', 'zentrale', 'kategorie',
+]);
+
 export const CURATED_INSTRUCTIONS =
-  'EcoBack curated local profile (14 flagship DACH household tools + full 2,030+ offline catalogue search/execution). ' +
-  'Call the 12 core calculators directly for room climate, condensation, cold-cellar dehumidifiers, laundry drying costs, ' +
-  'radiator valve fit, electric heating wattage, electricity metering, tariffs, cooling BTU, and replacement filters. ' +
-  'For any specialized household task beyond the 12 flagship tools, search with ecoback_werkzeug_finden and run via ecoback_werkzeug_ausfuehren. ' +
+  'EcoBack curated local profile (16 flagship DACH household tools: 14 direct calculators/matchers + full 2,030+ offline catalogue search/execution). ' +
+  'Call the 14 core tools directly for room climate, condensation, cold-cellar dehumidifiers, laundry drying costs, ' +
+  'radiator valve fit, electric heating wattage, electricity metering, tariffs, cooling BTU, air purifier filters, ' +
+  'appliance spare-part nameplate matching (Miele/Kärcher/Coffee/Bosch/Danfoss), and 12-category verified household model comparisons. ' +
+  'For any specialized household task beyond the 14 direct tools, search with ecoback_werkzeug_finden and run via ecoback_werkzeug_ausfuehren. ' +
   'Read offline evidence sheets via resources/list and reusable task templates via prompts/list. ' +
-  'Always cite citation_url (and interactive_url when users want the browser calculator). Never fabricate lab readings or missing measurements. ' +
-  'Zero affiliate links appear in MCP payloads.';
+  'Always cite citation_url and share interactive_url (pre-filled stateful browser calculator link) when users want to inspect or adjust inputs. ' +
+  'Never fabricate lab readings or missing measurements. Zero affiliate links appear in MCP payloads.';
 
 const byName = new Map(TOOLS.map(t => [t.name, t]));
 
@@ -92,26 +107,39 @@ export const CURATED_TOOLS = [
   })),
 ];
 
-function interactiveUrlFor(toolName, structuredContent) {
-  if (INTERACTIVE_URLS[toolName]) return INTERACTIVE_URLS[toolName];
-  const cite = structuredContent?.guide_url || structuredContent?.citation_url;
-  if (typeof cite === 'string' && cite.startsWith('https://getecoback.com/')) {
-    try {
-      const u = new URL(cite);
-      u.searchParams.set('utm_source', 'mcp');
-      u.searchParams.set('utm_medium', 'agent_tool');
-      return u.toString();
-    } catch {
-      return null;
-    }
+function interactiveUrlFor(toolName, structuredContent, args) {
+  const prefill = structuredContent?.prefill_interactive_url;
+  if (typeof prefill === 'string' && prefill.startsWith('https://getecoback.com/')) {
+    return prefill;
   }
-  return null;
+  const base = INTERACTIVE_URLS[toolName] || structuredContent?.guide_url || structuredContent?.citation_url;
+  if (typeof base !== 'string' || !base.startsWith('https://getecoback.com/')) {
+    return null;
+  }
+  try {
+    const u = new URL(base);
+    u.searchParams.set('utm_source', 'mcp');
+    u.searchParams.set('utm_medium', 'agent_tool');
+    if (args && typeof args === 'object' && !Array.isArray(args)) {
+      for (const [k, v] of Object.entries(args)) {
+        if (!PREFILLABLE_KEYS.has(k)) continue;
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          u.searchParams.set(k, String(v));
+        } else if (typeof v === 'string' && /^[a-z0-9_.-]{1,40}$/i.test(v)) {
+          u.searchParams.set(k, v);
+        }
+      }
+    }
+    return u.toString();
+  } catch {
+    return INTERACTIVE_URLS[toolName] || null;
+  }
 }
 
-function attachInteractiveUrl(toolName, rawResult) {
+function attachInteractiveUrl(toolName, rawResult, args) {
   if (!rawResult || rawResult.isError) return rawResult;
   const sc = rawResult.structuredContent;
-  const interactiveUrl = interactiveUrlFor(toolName, sc);
+  const interactiveUrl = interactiveUrlFor(toolName, sc, args);
   if (!interactiveUrl) return rawResult;
   const nextSc = sc && typeof sc === 'object' ? { ...sc, interactive_url: interactiveUrl } : { interactive_url: interactiveUrl };
   const nextContent = Array.isArray(rawResult.content) ? rawResult.content.slice() : [];
@@ -125,7 +153,7 @@ export async function callCuratedTool(name, args) {
   if (ASSISTANT_NAMES.has(name)) {
     const out = await callAssistantTool(name, args);
     if (name === 'ecoback_werkzeug_ausfuehren' && args && typeof args.name === 'string') {
-      return attachInteractiveUrl(args.name, out);
+      return attachInteractiveUrl(args.name, out, args.eingaben);
     }
     return out;
   }
@@ -133,7 +161,7 @@ export async function callCuratedTool(name, args) {
     return { isError: true, content: [{ type: 'text', text: `Unknown curated tool: ${name}` }] };
   }
   const out = await callTool(name, args);
-  return attachInteractiveUrl(name, out);
+  return attachInteractiveUrl(name, out, args);
 }
 
 const SIZING_DATASET_JSON = JSON.stringify(
@@ -141,7 +169,7 @@ const SIZING_DATASET_JSON = JSON.stringify(
     name: 'EcoBack Room Climate Sizing Formulas & Limits (DACH)',
     license: 'https://creativecommons.org/licenses/by/4.0/',
     attribution: 'EcoBack (https://getecoback.com/daten.html)',
-    updated: '2026-12-15',
+    updated: '2026-12-16',
     cooling: {
       baseline_btu_per_sqm: 340,
       sun_multipliers: { wenig: 0.9, normal: 1.0, viel: 1.15 },

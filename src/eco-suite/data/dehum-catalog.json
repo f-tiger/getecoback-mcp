@@ -42,7 +42,8 @@
       "source": "https://www.bosch-homecomfort.com/de/de/ocs/wohngebaeude/dry-4000-20990506-p/",
       "source_label": "Bosch Deutschland: D4000-EU",
       "status": "verified",
-      "query": "Bosch Dry 4000 D4000-EU Luftentfeuchter"
+      "query": "Bosch Dry 4000 D4000-EU Luftentfeuchter",
+      "asin": "B0DLL2P9ZQ"
     },
     {
       "id": "meaco-two-12",
@@ -121,6 +122,7 @@
       "source_label": "Meaco UK: Arete One 20L",
       "status": "verified",
       "query": "MeacoDry Arete One 20L",
+      "asin": "B093TK2M7F",
       "winter_pick": {
         "scenario": "Kalter Keller um 10 °C",
         "reason": "Bei 60 % Luftfeuchte zieht die One mehr Wasser aus der Luft als die Two.",

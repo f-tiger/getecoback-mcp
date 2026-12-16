@@ -2,6 +2,7 @@ import { pathToFileURL } from 'node:url';
 import { TOOLS } from './tools.mjs';
 import { drainDecision, drainTool } from './drain.mjs';
 import { catalogueExample, expandedCall, expandedCatalog } from './eco-suite/src/mcp-expanded.mjs';
+import { LAUNDRY_ENTRY_TOOL, LAUNDRY_ENTRY_URL } from './eco-suite/src/laundry-mcp-entry.mjs';
 import { findCatalogueTools, indexCatalogue } from './eco-suite/site/assets/mcp-catalog-search.mjs';
 
 const expandedByName = new Map(expandedCatalog.map(tool => [tool.name, tool]));
@@ -39,7 +40,11 @@ export function runReviewedExample(name) {
   if (!reviewed) return null;
   const example_arguments = structuredClone(reviewed);
   // Only the local deterministic handlers are reachable from this command.
-  const result = isDrain ? drainDecision(example_arguments) : expandedCall(name, example_arguments);
+  let result = isDrain ? drainDecision(example_arguments) : expandedCall(name, example_arguments);
+  if (name === LAUNDRY_ENTRY_TOOL && !result.isError && result.structuredContent) {
+    const structuredContent = { ...result.structuredContent, entry_url: LAUNDRY_ENTRY_URL };
+    result = { ...result, structuredContent, content: [{ type: 'text', text: JSON.stringify(structuredContent, null, 2) }] };
+  }
   return {name, example_arguments, result};
 }
 

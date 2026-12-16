@@ -1471,9 +1471,9 @@ test('both offline stdio profiles find exact German replacement filters without 
   }
   const jobs = models.map((model,index)=>({jsonrpc:'2.0',id:index+1,...toolCall(name,{model})}));
   const standard = new Map(readStdio(jobs).map(reply=>[reply.id,reply.result]));
+  const filterCatalogue = JSON.parse(readFileSync(new URL('../src/eco-suite/data/filter-finder-de.json', import.meta.url), 'utf8'));
   const date = new Date();
-  const days = (Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()) - Date.parse('2026-11-15')) / 86400000;
-  const evidenceCurrent = days >= 0 && days <= 30;
+  const todayUtc = Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate());
   for (const [index,model] of models.entries()) {
     const result = standard.get(index+1);
     assert.deepEqual(result,compact[searches.length+index].result);
@@ -1490,11 +1490,12 @@ test('both offline stdio profiles find exact German replacement filters without 
       for (const field of ['model_guide_url','manufacturer_source','part_number']) assert.equal(Object.hasOwn(data,field),false);
     } else {
       const [,modelLabel,part,source] = cases[index];
+      const expectedChecked = filterCatalogue.items.find(i => i.id === model)?.checked_at || filterCatalogue.updated;
+      const days = (todayUtc - Date.parse(expectedChecked)) / 86400000;
+      const evidenceCurrent = days >= 0 && days <= 30;
       assert.equal(data.status,evidenceCurrent?'documented_variant':'source_recheck');
       assert.equal(data.exact_model,modelLabel);
       assert.equal(data.manufacturer_source,source);
-      const filterCatalogue = JSON.parse(readFileSync(new URL('../src/eco-suite/data/filter-finder-de.json', import.meta.url), 'utf8'));
-      const expectedChecked = filterCatalogue.items.find(i => i.id === model)?.checked_at || filterCatalogue.updated;
       assert.equal(data.source_checked,expectedChecked);
       assert.equal(data.part_number,evidenceCurrent?part:null);
       assert.equal(typeof data.filter_name,evidenceCurrent?'string':'object');

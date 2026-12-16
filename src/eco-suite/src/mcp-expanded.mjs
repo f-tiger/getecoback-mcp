@@ -83,6 +83,7 @@ import {kaercherFensterduese, kaercherFensterlippe} from './mcp-kaercher-fenster
 import {kaercherFenstersaugerTools} from './mcp-kaercher-fenstersauger.mjs';
 import {glassvacBelege} from './mcp-glassvac-belege.mjs';
 import {fenstersaugerSprossenKauf} from './mcp-fenstersauger-kauf.mjs';
+import {dachCatalogSuite} from './mcp-dach-catalog-suite.mjs';
 import {evidenceGuideUrl} from './mcp-evidence-guides.mjs';
 
 export const expandedDefinitions = [
@@ -168,6 +169,7 @@ export const expandedDefinitions = [
   ["Wasserkocherbelege", wasserkocherBelege],
   ["Toasterbelege", toasterBelege],
   ['Fenstersauger', [kaercherFensterlippe, kaercherFensterduese, ...kaercherFenstersaugerTools, ...glassvacBelege, fenstersaugerSprossenKauf]],
+  ['Ersatzteile & Katalog', dachCatalogSuite],
 ].flatMap(([category, definitions]) => definitions.map(tool => {
   const guide_url = evidenceGuideUrl(category, tool.page, tool.name);
   return {...tool, category, ...(guide_url ? {guide_url} : {})};
@@ -210,8 +212,6 @@ function toolError(text) {
   return {isError:true, content:[{type:'text', text}]};
 }
 
-import {LAUNDRY_ENTRY_TOOL, LAUNDRY_ENTRY_URL} from './laundry-mcp-entry.mjs';
-
 export function expandedCall(name, args) {
   const tool = handlers.get(name);
   if (!tool) return null;
@@ -234,7 +234,6 @@ export function expandedCall(name, args) {
     citation_url:'https://getecoback.com'+tool.page,
     ...(tool.guide_url ? {guide_url:tool.guide_url} : {}),
     disclosure:'Quelle: EcoBack. Die Website enthält gekennzeichnete Affiliate-Links.',
-    ...(name === LAUNDRY_ENTRY_TOOL ? {entry_url:LAUNDRY_ENTRY_URL} : {}),
   };
   const text = JSON.stringify(structuredContent, null, 2);
   return {isError:false, structuredContent, content:[{type:'text', text}]};

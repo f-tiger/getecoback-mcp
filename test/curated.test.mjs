@@ -18,18 +18,18 @@ function runCurated(requests) {
   return res.stdout.trim().split('\n').map(line => JSON.parse(line));
 }
 
-test('--curated initialize advertises tools, resources, prompts and v1.25.0', () => {
+test('--curated initialize advertises tools, resources, prompts and v1.26.0', () => {
   const [init] = runCurated([{ method: 'initialize', params: { protocolVersion: '2025-06-18' } }]);
   assert.equal(init.result.serverInfo.name, 'getecoback-raumklima');
   assert.equal(init.result.serverInfo.version, version);
   assert.deepEqual(init.result.capabilities, { tools: {}, resources: {}, prompts: {} });
-  assert.match(init.result.instructions, /14 flagship/i);
+  assert.match(init.result.instructions, /16 flagship/i);
 });
 
-test('--curated tools/list returns exactly 14 tools with full MCP 2026 read-only annotations', () => {
+test('--curated tools/list returns exactly 16 tools with full MCP 2026 read-only annotations', () => {
   const [list] = runCurated([{ method: 'tools/list', params: {} }]);
   const tools = list.result.tools;
-  assert.equal(tools.length, 14);
+  assert.equal(tools.length, 16);
   assert.equal(list.result.nextCursor, undefined);
   for (const tool of tools) {
     assert.equal(tool.annotations?.readOnlyHint, true, tool.name);
