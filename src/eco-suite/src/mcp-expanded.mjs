@@ -84,11 +84,12 @@ import {kaercherFenstersaugerTools} from './mcp-kaercher-fenstersauger.mjs';
 import {glassvacBelege} from './mcp-glassvac-belege.mjs';
 import {fenstersaugerSprossenKauf} from './mcp-fenstersauger-kauf.mjs';
 import {dachCatalogSuite} from './mcp-dach-catalog-suite.mjs';
+import {moistureTcoSuite} from './mcp-moisture-tco-suite.mjs';
 import {evidenceGuideUrl} from './mcp-evidence-guides.mjs';
 
 export const expandedDefinitions = [
   ['Strom & Haushalt', householdSuite],
-  ['Feuchte', moistureSuite],
+  ['Feuchte', [...moistureSuite, ...moistureTcoSuite]],
   ['Kühlen', coolingSuite],
   ['Heizen', winterSuite],
   ['Strom & Haushalt', efficiencySuite],

@@ -4,6 +4,8 @@ import { TOOLS, callTool } from './tools.mjs';
 
 export const CURATED_TOOL_NAMES = [
   'geraet_wahl',
+  'entfeuchter_3jahre_tco_und_bauart',
+  'fenster_kondenswasser_schimmelrisiko_check',
   'entfeuchter_ablaufcheck',
   'kellerentfeuchter_pruefpunkt_abgleichen',
   'taupunkt_lueften',
@@ -24,6 +26,8 @@ const ASSISTANT_NAMES = new Set(ASSISTANT_TOOLS.map(t => t.name));
 
 const CURATED_TITLES = {
   geraet_wahl: 'Room Climate Decision Triage (Heat, Damp, Cold, Stale Air)',
+  entfeuchter_3jahre_tco_und_bauart: '3-Year Dehumidifier Electricity & HEPA TCO + 10 °C / 20 °C Tech Match (12 DACH Models)',
+  fenster_kondenswasser_schimmelrisiko_check: 'DIN 4108-2 Window Condensation, 80% Surface RH Mold Threshold & EPDM Gasket Check',
   entfeuchter_ablaufcheck: 'Dehumidifier Drainage Check (Gravity Slope, Pump, Tank)',
   kellerentfeuchter_pruefpunkt_abgleichen: 'Cold-Cellar Dehumidifier 10 °C / 20 °C Benchmark Check',
   taupunkt_lueften: 'Dew-Point Ventilation Check (Outdoor vs. Cold Wall)',
@@ -43,6 +47,8 @@ const CURATED_TITLES = {
 
 const INTERACTIVE_URLS = {
   geraet_wahl: 'https://getecoback.com/guide/luftentfeuchter-ratgeber.html?utm_source=mcp&utm_medium=agent_tool#eb-moisture-choice',
+  entfeuchter_3jahre_tco_und_bauart: 'https://getecoback.com/feuchte-entfeuchtung.html?utm_source=mcp&utm_medium=agent_tool#feuchte-workbench-app',
+  fenster_kondenswasser_schimmelrisiko_check: 'https://getecoback.com/feuchte-entfeuchtung.html?utm_source=mcp&utm_medium=agent_tool#feuchte-workbench-app',
   entfeuchter_ablaufcheck: 'https://getecoback.com/guide/luftentfeuchter-keller.html?utm_source=mcp&utm_medium=agent_tool#ablauf-vor-kauf',
   kellerentfeuchter_pruefpunkt_abgleichen: 'https://getecoback.com/guide/luftentfeuchter-keller.html?utm_source=mcp&utm_medium=agent_tool#kalter-keller',
   taupunkt_lueften: 'https://getecoback.com/guide/keller-lueften-sommer.html?utm_source=mcp&utm_medium=agent_tool#taupunkt',
@@ -64,14 +70,15 @@ const PREFILLABLE_KEYS = new Set([
   'temperatur_c', 'relative_feuchte_pct', 'modell', 'model', 'drain', 'problem', 'purpose',
   'humidity', 'temperature', 'gemessen_kwh', 'messdauer_stunden', 'arbeitspreis_kwh',
   'trockner_kwh', 'entfeuchter_kwh', 'strompreis_eur_kwh', 'ventil', 'zentrale', 'kategorie',
+  'raumtemperatur_c', 'tage_pro_jahr', 'raum_c', 'raum_rh_prozent', 'oberflaeche_c', 'aussen_c', 'aussen_rh_prozent',
 ]);
 
 export const CURATED_INSTRUCTIONS =
-  'EcoBack curated local profile (16 flagship DACH household tools: 14 direct calculators/matchers + full 2,030+ offline catalogue search/execution). ' +
-  'Call the 14 core tools directly for room climate, condensation, cold-cellar dehumidifiers, laundry drying costs, ' +
-  'radiator valve fit, electric heating wattage, electricity metering, tariffs, cooling BTU, air purifier filters, ' +
+  'EcoBack curated local profile (18 flagship DACH household tools: 16 direct calculators/matchers + full 2,030+ offline catalogue search/execution). ' +
+  'Call the 16 core tools directly for DACH dehumidifier 3-year TCO & 10 °C vs. 20 °C compressor/adsorption matching, DIN 4108-2 80% surface-RH window condensation & EPDM gasket mold checks, ' +
+  'cold-cellar drainage, laundry drying costs, radiator valve fit, electric heating wattage, electricity metering, tariffs, cooling BTU, air purifier filters, ' +
   'appliance spare-part nameplate matching (Miele/Kärcher/Coffee/Bosch/Danfoss), and 12-category verified household model comparisons. ' +
-  'For any specialized household task beyond the 14 direct tools, search with ecoback_werkzeug_finden and run via ecoback_werkzeug_ausfuehren. ' +
+  'For any specialized household task beyond the 16 direct tools, search with ecoback_werkzeug_finden and run via ecoback_werkzeug_ausfuehren. ' +
   'Read offline evidence sheets via resources/list and reusable task templates via prompts/list. ' +
   'Always cite citation_url and share interactive_url (pre-filled stateful browser calculator link) when users want to inspect or adjust inputs. ' +
   'Never fabricate lab readings or missing measurements. Zero affiliate links appear in MCP payloads.';

@@ -218,9 +218,9 @@ test("drainage choices preserve exact model evidence and structured results", as
   }
 });
 
-test("all 2023 deterministic suite tools have hosted and stdio parity on the documented examples", async () => {
+test("all 2025 deterministic suite tools have hosted and stdio parity on the documented examples", async () => {
   const {expandedDefinitions} = await import("../src/eco-suite/src/mcp-expanded.mjs");
-  assert.equal(expandedDefinitions.length,2023);
+  assert.equal(expandedDefinitions.length,2025);
   for (let position=0; position<expandedDefinitions.length; position+=4) {
     await Promise.all(expandedDefinitions.slice(position,position+4).map(async ({name,example}) => {
       const [local,remote] = await Promise.all([callTool(name,example.args),remoteCall(name,example.args)]);
