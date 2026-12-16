@@ -157,20 +157,20 @@ Every curated call returns deterministic `structuredContent`, `citation_url`, an
 | Tool | What it answers |
 |---|---|
 <!-- tools:start -->
-| `geraet_wahl` | Choose a next step for heat, damp/mould, cold or stale air using verified room measurements and the same rules as the website. |
-| `entfeuchter_ablaufcheck` | Check a German basement dehumidifier's hose route, pump or tank options and cite manufacturer evidence for the exact model. |
-| `kellerentfeuchter_pruefpunkt_abgleichen` | Compare cold-cellar dehumidifier extraction at 10 °C / 60 % RH vs. 20 °C / 60 % RH against manufacturer test points. |
-| `taupunkt_lueften` | Calculate indoor and outdoor dew point to check whether ventilating dries a basement or brings in moisture. |
-| `fenster_oberflaeche_taucheck` | Compute the margin between indoor window glass temperature and room dew point for condensation checks. |
-| `waesche_trocknungskosten` | Compare electricity costs per equally dry laundry load between a dryer and a dehumidifier using measured kWh. |
-| `thermostat_ventilabgleich` | Match German radiator valve threads (M30×1.5, Danfoss RA/RAV/RAVL, Herz, Oventrop) and hub requirements before buying. |
-| `heizleistung_watt` | Estimate electric or infrared heating wattage by room area and insulation, flagging 16 A Schuko circuit limits. |
-| `strommessung_hochrechnen` | Extrapolate a plug-in power meter kWh reading over a measured duration to seasonal or annual electricity cost. |
-| `stromtarife_bonus_vergleichen` | Compare German electricity tariffs including base fee, per-kWh rate, and first-year vs. year-two bonus math. |
-| `btu_empfehlung` | Estimate cooling capacity in BTU/h from room area and sun exposure (340 BTU/h per m² baseline) with large-room caveats. |
-| `luftreiniger_ersatzfilter_zuordnung` | Match exact original German air-purifier replacement filter numbers by verified model code. |
-| `ecoback_werkzeug_finden` | Find up to five local EcoBack tools across the full 2,030+ catalogue with input schemas, examples, and citations. |
-| `ecoback_werkzeug_ausfuehren` | Run any found EcoBack household tool locally with its exact name and schema-validated arguments. |
+| `geraet_wahl` | Choose a next step for heat, damp/mould, cold or stale air. For hot rooms, check measured temperatures, safe ventilation and shading before choosing a cooling device. For cold rooms, distinguish an example from a measured area and check heat load and circuits at higher wattages. For damp rooms, measure first, investigate damage and compare cold-room or laundry conditions before buying; floor area alone cannot size a dehumidifier. Same decision rules as the website. |
+| `entfeuchter_ablaufcheck` | Check a German basement dehumidifier’s hose route, pump or tank options and cite evidence for the exact model. |
+| `kellerentfeuchter_pruefpunkt_abgleichen` | Match a measured cellar condition to a documented German dehumidifier test point. |
+| `taupunkt_lueften` | Compare outdoor dew point (Magnus approximation) with a wall estimate 2 °C below room temperature. A drying decision also needs indoor humidity and a measured coldest surface. |
+| `fenster_oberflaeche_taucheck` | Calculate dew point and optionally compare a measured indoor surface. |
+| `waesche_trocknungskosten` | Compare measured energy costs for equally dry laundry. |
+| `thermostat_ventilabgleich` | Check a radiator valve against the selected model’s documentation. |
+| `heizleistung_watt` | Rough whole-room estimate using floor area and actual insulation (60/80/100 W/m²), including cost per full-load hour. |
+| `strommessung_hochrechnen` | Project meter readings across representative days. |
+| `stromtarife_bonus_vergleichen` | Compare two electricity offers including one-time incentives and recurring costs. |
+| `btu_empfehlung` | Estimate cooling capacity in BTU/h from room area and sun exposure, using the website's baseline of 340 BTU/h per m². Consider a detailed load calculation for large rooms. |
+| `luftreiniger_ersatzfilter_zuordnung` | Resolve manufacturer-documented replacement filters for exact German models. |
+| `ecoback_werkzeug_finden` | Find tools and reviewed guide sections. |
+| `ecoback_werkzeug_ausfuehren` | Run a matching EcoBack tool with your own inputs. |
 <!-- tools:end -->
 
 ### Built-in Prompts (`prompts/list` in Curated Mode)
