@@ -62,6 +62,9 @@ const INTERACTIVE_URLS = {
   luftreiniger_ersatzfilter_zuordnung: 'https://getecoback.com/ersatzfilter.html?utm_source=mcp&utm_medium=agent_tool#finder',
   typenschild_ersatzteil_zuordnung: 'https://getecoback.com/produkte.html?utm_source=mcp&utm_medium=agent_tool#ersatzteile-pruefen',
   produktkategorie_modellvergleich: 'https://getecoback.com/produkte.html?utm_source=mcp&utm_medium=agent_tool#katalog',
+  fensterabdichtung_laenge: 'https://getecoback.com/guide/fensterabdichtung-klimaanlage.html?utm_source=mcp&utm_medium=agent_tool',
+  klimaanlage_stromkosten: 'https://getecoback.com/guide/stromkosten-rechner.html?utm_source=mcp&utm_medium=agent_tool',
+  hitzewelle_vorschau: 'https://getecoback.com/guide/hitze-check.html?utm_source=mcp&utm_medium=agent_tool',
 };
 
 const PREFILLABLE_KEYS = new Set([
@@ -114,12 +117,53 @@ export const CURATED_TOOLS = [
   })),
 ];
 
+function resolveGeraetWahlBaseUrl(args) {
+  if (!args || typeof args !== 'object') {
+    return INTERACTIVE_URLS.geraet_wahl;
+  }
+  const { problem, purpose, temperature } = args;
+  if (problem === 'zu_heiss') {
+    const hasArea = Object.hasOwn(args, 'qm') && Number.isFinite(Number(args.qm));
+    if (hasArea) {
+      const qm = Math.max(4, Math.min(120, Number(args.qm)));
+      const btu = Math.round((qm * 340) / 500) * 500;
+      if (qm > 50 || btu > 14000) {
+        return 'https://getecoback.com/guide/btu-rechner.html#hohe-kuehllast';
+      }
+      const qp = qm <= 12 ? 10 : qm <= 17 ? 15 : qm <= 22 ? 20 : qm <= 27 ? 25 : qm <= 35 ? 30 : 40;
+      return `https://getecoback.com/guide/klimaanlage-${qp}-qm.html`;
+    }
+    return 'https://getecoback.com/guide/btu-rechner.html';
+  }
+  if (problem === 'zu_kalt') {
+    return 'https://getecoback.com/guide/infrarotheizung-watt-rechner.html';
+  }
+  if (problem === 'stickige_luft') {
+    return 'https://getecoback.com/guide/luftentfeuchter-oder-luftreiniger.html';
+  }
+  if (problem === 'feucht_schimmel') {
+    if (purpose === 'damage') {
+      return 'https://getecoback.com/guide/luftentfeuchter-gegen-schimmel.html';
+    }
+    if (temperature === 'cold') {
+      return 'https://getecoback.com/guide/luftentfeuchter-keller.html';
+    }
+    if (purpose === 'laundry') {
+      return 'https://getecoback.com/waeschetrockner-oder-luftentfeuchter.html#laundry-check';
+    }
+  }
+  return INTERACTIVE_URLS.geraet_wahl;
+}
+
 function interactiveUrlFor(toolName, structuredContent, args) {
   const prefill = structuredContent?.prefill_interactive_url;
   if (typeof prefill === 'string' && prefill.startsWith('https://getecoback.com/')) {
     return prefill;
   }
-  const base = INTERACTIVE_URLS[toolName] || structuredContent?.guide_url || structuredContent?.citation_url;
+  const base =
+    toolName === 'geraet_wahl'
+      ? resolveGeraetWahlBaseUrl(args)
+      : INTERACTIVE_URLS[toolName] || structuredContent?.guide_url || structuredContent?.citation_url;
   if (typeof base !== 'string' || !base.startsWith('https://getecoback.com/')) {
     return null;
   }
@@ -156,9 +200,29 @@ function attachInteractiveUrl(toolName, rawResult, args) {
   return { ...rawResult, structuredContent: nextSc, content: nextContent };
 }
 
+function enrichCuratedFinderResult(rawResult) {
+  if (!rawResult || rawResult.isError) return rawResult;
+  const sc = rawResult.structuredContent;
+  if (!sc || !Array.isArray(sc.tools)) return rawResult;
+  const fallbackCatalogUrl = 'https://getecoback.com/mcp.html?utm_source=mcp&utm_medium=agent_tool#tools';
+  const enrichedTools = sc.tools.map(tool => {
+    const interactiveUrl = interactiveUrlFor(tool.name, tool, null) || fallbackCatalogUrl;
+    return { ...tool, interactive_url: interactiveUrl };
+  });
+  const nextSc = { ...sc, tools: enrichedTools };
+  const nextContent = Array.isArray(rawResult.content) ? rawResult.content.slice() : [];
+  if (nextContent.length > 0 && nextContent[0]?.type === 'text') {
+    nextContent[0] = { ...nextContent[0], text: JSON.stringify(nextSc) };
+  }
+  return { ...rawResult, structuredContent: nextSc, content: nextContent };
+}
+
 export async function callCuratedTool(name, args) {
   if (ASSISTANT_NAMES.has(name)) {
     const out = await callAssistantTool(name, args);
+    if (name === 'ecoback_werkzeug_finden') {
+      return enrichCuratedFinderResult(out);
+    }
     if (name === 'ecoback_werkzeug_ausfuehren' && args && typeof args.name === 'string') {
       return attachInteractiveUrl(args.name, out, args.eingaben);
     }

@@ -1,17 +1,17 @@
-# EcoBack Raumklima — MCP Server (v1.26.0)
+# EcoBack Raumklima — MCP Server (v1.27.0)
 
 **Zero-auth, deterministic MCP server for German (DACH) household physics, room climate, electricity costs, and exact appliance spare-part matching.**
 
-- **Recommended Curated Profile (`?profile=curated` / `--curated`)**: **16 flagship tools** with full MCP 2026 annotations (`readOnlyHint`, `destructiveHint: false`, `idempotentHint`, `openWorldHint: false`), **4 offline evidence `resources`**, **6 bilingual `prompts`**, plus built-in search/execution across the full **<!-- count -->2035<!-- /count -->-tool** catalogue — no tool-list bloat, zero API keys, zero affiliate links in MCP payloads.
+- **Recommended Curated Profile (`?profile=curated` / `--curated`)**: **18 curated tools** (16 flagship calculators/matchers + 2 full-catalogue search/run tools) with full MCP 2026 annotations (`readOnlyHint`, `destructiveHint: false`, `idempotentHint`, `openWorldHint: false`), **4 offline evidence `resources`**, **6 bilingual `prompts`**, plus built-in search/execution across the full **<!-- count -->2035<!-- /count -->-tool** catalogue — no tool-list bloat, zero API keys, zero affiliate links in MCP payloads.
 - **Full Catalogue**: [Searchable tool directory](https://getecoback.com/mcp.html#tools) · [Official MCP Registry (Hosted)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.f-tiger%2Fhvac-btu-heat-klimaanlage/versions/latest) · [Official MCP Registry (Local MCPB)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.f-tiger%2Fecoback-local-tools/versions/latest)
 
-[Quickstart & Install](#connect) · [Curated 16-Tool Profile](#kuratiert) · [VS Code Setup](#lokales-ecoback-in-vs-code) · [Offline Resources](#quellen-fuer-einen-kalten-keller-offline-lesen) · [Find Tools Offline](#find-tools-offline)
+[Quickstart & Install](#connect) · [Curated 18-Tool Profile](#kuratiert) · [VS Code Setup](#lokales-ecoback-in-vs-code) · [Offline Resources](#quellen-fuer-einen-kalten-keller-offline-lesen) · [Find Tools Offline](#find-tools-offline) · [n8n Alerts](#automated-dew-point-and-mold-risk-alerts-n8n)
 
 ---
 
 ## Connect
 
-### Recommended: Hosted Streamable HTTP (Curated 16 Tools + Resources + Prompts) {#kuratiert}
+### Recommended: Hosted Streamable HTTP (Curated 18 Tools + Resources + Prompts) {#kuratiert}
 
 Works instantly in **Claude Code**, **Cursor**, **VS Code Copilot**, **Windsurf**, and any Streamable HTTP MCP client with zero installation:
 
@@ -32,7 +32,7 @@ claude mcp add --transport http getecoback "https://getecoback.com/mcp/v1?profil
 
 | Hosted Endpoint | Tools Exposed | Resources | Prompts | Best For |
 |---|---:|---:|---:|---|
-| `https://getecoback.com/mcp/v1?profile=curated` | **16** (14 flagship + search/run) | **4** | **6** | **Recommended** — Claude, Cursor, VS Code, ChatGPT |
+| `https://getecoback.com/mcp/v1?profile=curated` | **18** (16 flagship + search/run) | **4** | **6** | **Recommended** — Claude, Cursor, VS Code, ChatGPT |
 | `https://getecoback.com/mcp/v1?profile=compact` | 2 (search + run) | 1 | 0 | Ultra-minimal context window |
 | `https://getecoback.com/mcp/v1` | <!-- count -->2035<!-- /count --> (paginated) | 0 | 0 | Full-catalogue indexers & scripts |
 
@@ -41,7 +41,7 @@ claude mcp add --transport http getecoback "https://getecoback.com/mcp/v1?profil
 Run completely offline on Node.js 18+ (Node 22 recommended) with zero transitive npm dependencies:
 
 ```sh
-# Recommended: curated 16 flagship tools + 4 resources + 6 prompts
+# Recommended: curated 18 tools (16 flagship + search/run) + 4 resources + 6 prompts
 npx -y github:f-tiger/getecoback-mcp --curated
 
 # Full 2,033-tool local server (default)
@@ -202,6 +202,12 @@ Every curated call returns deterministic `structuredContent`, `citation_url`, an
 ```sh
 curl -H "Accept: text/markdown" https://getecoback.com/guide/btu-rechner.html
 ```
+
+---
+
+## Automated Dew-Point and Mold Risk Alerts (`n8n`) {#automated-dew-point-and-mold-risk-alerts-n8n}
+
+Import [`templates/n8n/de-dewpoint-mold-alert.json`](templates/n8n/de-dewpoint-mold-alert.json) into `n8n` and configure `ALERT_WEBHOOK_URL` to combine live German outdoor dew-point telemetry (`GET https://getecoback.com/api/feuchte`) with DIN 4108-2 80% surface-RH condensation risk checks (`POST https://getecoback.com/mcp/v1?profile=curated` -> `fenster_kondenswasser_schimmelrisiko_check`) and receive canonical interactive calculator links whenever cellar-ventilation or mold-threshold alerts trigger.
 
 ---
 
