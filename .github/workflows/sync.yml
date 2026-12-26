@@ -20,6 +20,9 @@ jobs:
         with:
           node-version: "22"
       - run: node sync.mjs
+      - name: Sync 10C basement TCO & winter COP benchmark
+        run: node sync-tco-benchmark.mjs
+        continue-on-error: true
       - name: Commit if changed
         run: |
           if [ -n "$(git status --porcelain)" ]; then
