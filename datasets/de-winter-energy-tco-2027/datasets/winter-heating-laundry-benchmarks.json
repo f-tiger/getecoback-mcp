@@ -1,0 +1,44 @@
+[
+  {
+    "system": "2000W Direct Fan Heater (COP 1.0)",
+    "heat_output_kwh": 1200,
+    "cop": 1.0,
+    "grid_kwh": 1200.0,
+    "winter_cost_eur_37ct": 444.0
+  },
+  {
+    "system": "Infrared Zone Panel (COP 1.0)",
+    "heat_output_kwh": 1200,
+    "cop": 1.0,
+    "grid_kwh": 1200.0,
+    "winter_cost_eur_37ct": 444.0
+  },
+  {
+    "system": "Split Heat Pump AC (COP 3.0)",
+    "heat_output_kwh": 1200,
+    "cop": 3.0,
+    "grid_kwh": 400.0,
+    "winter_cost_eur_37ct": 148.0
+  },
+  {
+    "system": "136W Dehumidifier Laundry Drying (112 loads)",
+    "heat_output_kwh": 100,
+    "cop": 1.0,
+    "grid_kwh": 100.0,
+    "winter_cost_eur_37ct": 37.0
+  },
+  {
+    "system": "Modern Heat-Pump Tumble Dryer (112 loads)",
+    "heat_output_kwh": 179,
+    "cop": 2.4,
+    "grid_kwh": 179.0,
+    "winter_cost_eur_37ct": 66.2
+  },
+  {
+    "system": "Legacy Condenser Dryer 3.8 kWh/load (112 loads)",
+    "heat_output_kwh": 425,
+    "cop": 1.0,
+    "grid_kwh": 425.6,
+    "winter_cost_eur_37ct": 157.5
+  }
+]

@@ -4,7 +4,7 @@
 import { writeFileSync } from "node:fs";
 
 const url =
-  "https://raw.githubusercontent.com/f-tiger/agi-site/main/datasets/de-winter-energy-tco-2027/README.md";
+  "https://raw.githubusercontent.com/f-tiger/getecoback-mcp/main/datasets/de-winter-energy-tco-2027/README.md";
 const res = await fetch(url, {
   headers: {
     "user-agent": "FleetAnalyticsProbe/1.0 (+https://github.com/f-tiger/getecoback-mcp)",

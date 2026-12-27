@@ -1,0 +1,47 @@
+{
+  "profile": "data-package",
+  "name": "de-winter-energy-tco-2027",
+  "title": "German Winter Dehumidifier 10C TCO & Heating COP Benchmark Dataset (2027)",
+  "description": "12 dehumidifiers audited at 10C/60% RH vs 30C/80% RH over 3,240h at 37 ct/kWh plus winter COP heating & laundry drying benchmarks.",
+  "homepage": "https://getecoback.com/leaderboard/tco-entfeuchter-2026.html",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0 International",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "contributors": [
+    {
+      "title": "EcoBack Energy Lab DE",
+      "role": "publisher",
+      "path": "https://getecoback.com/leaderboard/tco-entfeuchter-2026.html"
+    }
+  ],
+  "resources": [
+    {
+      "name": "dehumidifier-10c-tco-matrix",
+      "path": "datasets/dehumidifier-10c-tco-matrix.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "bytes": 885,
+      "hash": "sha256:a534ff2f1a295358585e29d16d9dbd4bf2d6b9cd3e644b7a4752acbaefab875b"
+    },
+    {
+      "name": "dehumidifier-10c-tco-matrix",
+      "path": "datasets/dehumidifier-10c-tco-matrix.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "bytes": 15428,
+      "hash": "sha256:253bbb45119ed6534ec8e5bff0ca5beb220c462c98392c478c49464528a54dd2"
+    },
+    {
+      "name": "winter-heating-laundry-benchmarks",
+      "path": "datasets/winter-heating-laundry-benchmarks.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "bytes": 996,
+      "hash": "sha256:3c70b686f24a990a5af204c5af4d8811120ac057541e34b154ae472168093d4d"
+    }
+  ]
+}

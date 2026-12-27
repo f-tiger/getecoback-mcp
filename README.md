@@ -74,7 +74,7 @@ Or clone once and point directly to `src/server.mjs`:
 
 ### Offline MCPB Desktop Bundle
 
-**[EcoBack MCPB 1.22.27 herunterladen](https://github.com/f-tiger/agi-site/releases/download/fleet-mcp-registry-2026-10-10/ecoback-local-tools-1.22.27.mcpb)**
+**[EcoBack MCPB 1.22.27 herunterladen](https://github.com/f-tiger/getecoback-mcp/raw/main/releases/ecoback-local-tools-1.22.27.mcpb)**
 
 Öffne die heruntergeladene `.mcpb`-Datei über die MCPB-Installation deines Clients (Node.js 22+). SHA-256: `2cda8432f85d35495d17f6c51eb5efe3ceed1958b00ade821fce9e6ac22fce06` · [Registrierte Version 1.22.27](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.f-tiger%2Fecoback-local-tools/versions/1.22.27).
 

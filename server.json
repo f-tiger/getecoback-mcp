@@ -11,8 +11,7 @@
     }
   ],
   "repository": {
-    "url": "https://github.com/f-tiger/agi-site",
-    "source": "github",
-    "subfolder": "sites/getecoback"
+    "url": "https://github.com/f-tiger/getecoback-mcp",
+    "source": "github"
   }
 }

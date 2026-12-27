@@ -1,0 +1,13 @@
+id,model_name,technology,watts_20c_60rh,nominal_l_24h_30c_80rh,verified_l_24h_10c_60rh,electricity_cost_3yr_eur_at_37ct
+meaco-two-12,MeacoDry Arete Two 12L,compressor,136,12.0,1.97,163.04
+meaco-one-10,MeacoDry Arete One 10L,compressor,151,10.0,,181.02
+meaco-one-12,MeacoDry Arete One 12L,compressor,151,12.0,,181.02
+meaco-one-20,MeacoDry Arete One 20L,compressor,216,20.0,3.4,258.94
+ttk-53-e,Trotec TTK 53 E,compressor,240,16.0,,287.71
+ttk-32-e,Trotec TTK 32 E,compressor,250,14.0,,299.7
+bosch-d4000-eu,Bosch Dry 4000 (D4000-EU),compressor,260,16.0,,311.69
+comfee-mddf16,Comfee MDDF-16DEN7-WF,compressor,270,16.0,,323.68
+dd8l-junior,Meaco DD8L Junior (Adsorption),adsorption,330,8.0,7.4,395.6
+ttk-66-e,Trotec TTK 66 E,compressor,440,24.0,,527.47
+meaco-dd8l-pro,Meaco DD8L Pro (Adsorption),adsorption,443,8.0,5.23,531.07
+ttr-57-e,Trotec TTR 57 E (Adsorption),adsorption,730,9.0,,875.12
