@@ -1,0 +1,11 @@
+# EcoBack DE/AT/CH — Klimaanlage BTU, Raumentfeuchter, Taupunkt & Stromkosten Rechner
+
+> Kostenlose Raumklima- und Stromkosten-Rechner (W/m², Kondenswasser am Fenster, Keller-Taupunkt, Monoblock vs. Split-Klimaanlage) — als Web-Rechner und offizieller Model Context Protocol (MCP) Server.
+
+Base URL: https://f-tiger.github.io/getecoback-mcp/
+
+## Core Diagnostics & Benchmarks
+- [Interactive Hub](./index.html): Physikalisch präzise BTU-, Entfeuchter- & Taupunkt-Rechner für Deutschland, Österreich & Schweiz
+- [Primary Live Tool](https://getecoback.com/?utm_source=github_pages&utm_medium=dr85_microsite&utm_campaign=getecoback_mcp)
+- [Secondary Benchmark / Guide](https://getecoback.com/guide/was-bedeutet-btu.html?utm_source=github_pages&utm_medium=dr85_microsite)
+- [Open-Source Repository](https://github.com/f-tiger/getecoback-mcp)
